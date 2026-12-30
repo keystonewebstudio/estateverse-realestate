@@ -1,5 +1,4 @@
-// EstateVerse desktop wrapper (Electron). Serves the built web app from a private app:// origin so
-// client-side routing and localStorage persistence work exactly as they do in the browser.
+// desktop version of the app
 const { app, BrowserWindow, protocol, net, shell, Menu } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
@@ -13,7 +12,7 @@ protocol.registerSchemesAsPrivileged([
 function serve(request) {
   const { pathname } = new URL(request.url)
   let file = path.normalize(path.join(DIST, decodeURIComponent(pathname)))
-  // Block path traversal; unknown paths fall back to index.html for client-side routes (/dashboard/...).
+  // stay inside dist, other paths open index.html
   if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, 'index.html')
   return net.fetch(pathToFileURL(file).toString())
 }
@@ -32,7 +31,7 @@ function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
   win.once('ready-to-show', () => win.show())
-  // External links (agent websites, OpenStreetMap credits, mailto:) open in the user's browser.
+  // open outside links in the browser
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^(https?|mailto|tel):/.test(url)) shell.openExternal(url)
     return { action: 'deny' }

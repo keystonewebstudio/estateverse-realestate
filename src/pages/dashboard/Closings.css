@@ -1,0 +1,130 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .closings-box {
+    @apply min-w-0 flex-1;
+  }
+
+  .closings-note {
+    @apply text-xs text-muted;
+  }
+
+  /* closings */
+  .closings-buyer-stack {
+    @apply flex flex-col gap-4 p-5 md:flex-row;
+  }
+
+  .closings-image {
+    @apply h-28 w-full shrink-0 rounded-xl md:w-44;
+  }
+
+  .closings-group {
+    @apply flex flex-wrap items-start justify-between gap-2;
+  }
+
+  .closings-link {
+    @apply text-lg font-bold hover:text-gold-600;
+  }
+
+  .closings-contract-price-grid {
+    @apply mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4;
+  }
+
+  .closings-note-2 {
+    @apply text-[11px] font-bold text-muted uppercase;
+  }
+
+  .closings-text {
+    @apply text-xl font-semibold;
+  }
+
+  .closings-buyer-note {
+    @apply mt-2 text-xs text-muted;
+  }
+
+  .closings-note-3 {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .closings-row {
+    @apply mt-3 flex items-center gap-3;
+  }
+
+  .closings-steps-label {
+    @apply text-xs font-bold whitespace-nowrap;
+  }
+
+  .closings-list {
+    @apply border-t border-line;
+  }
+
+  .closings-item {
+    @apply flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-0;
+  }
+
+  .closings-item-on {
+    @apply bg-gold-50/60 dark:bg-gold-500/5;
+  }
+
+  .closings-check-circle2-icon {
+    @apply size-5 text-teal-600;
+  }
+
+  .closings-x-circle-icon {
+    @apply size-5 text-red-600;
+  }
+
+  .closings-text-2 {
+    @apply text-sm font-semibold;
+  }
+
+  .closings-text-2-on {
+    @apply text-muted line-through decoration-teal-600/40;
+  }
+
+  .closings-overdue-label {
+    @apply font-bold text-red-600;
+  }
+
+  .closings-row-2 {
+    @apply flex gap-2;
+  }
+
+  .closings-cancelled-text {
+    @apply border-t border-line bg-red-50 px-5 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300;
+  }
+
+  .closings-closed-text {
+    @apply border-t border-line bg-emerald-50 px-5 py-3 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+
+  .closings-row-3 {
+    @apply flex justify-end border-t border-line surface-2 px-5 py-2.5;
+  }
+
+  .closings-closing-marks-property-note {
+    @apply mt-3 text-xs text-muted;
+  }
+
+  /* agreements */
+  .agreements-sign-agreement-agent-card {
+    @apply mb-6 p-5;
+  }
+
+  .agreements-sign-agreement-agent-text {
+    @apply mb-3 font-bold;
+  }
+
+  .agreements-verified-agents-yet-note {
+    @apply text-sm text-muted;
+  }
+
+  .agreements-agent-box {
+    @apply mb-3 h-10 w-full max-w-md rounded-xl border border-line surface px-3 text-sm;
+  }
+
+  .agreements-purchase-price-signed-item {
+    @apply flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 last:border-0;
+  }
+}

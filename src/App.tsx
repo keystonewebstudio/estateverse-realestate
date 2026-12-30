@@ -10,6 +10,7 @@ import Compare, { CompareView } from '@/pages/public/Compare'
 import { About, AgentProfile, Agents, Contact, NotFound, Sell } from '@/pages/public/Info'
 import { Marketplace } from '@/components/property/Marketplace'
 import { AuthLayout, ForgotPassword, Login, Register } from '@/pages/auth/Auth'
+import './App.css'
 
 const Discover = lazy(() => import('@/pages/dashboard/Overview').then((m) => ({ default: m.Discover })))
 const Overview = lazy(() => import('@/pages/dashboard/Overview').then((m) => ({ default: m.Overview })))
@@ -59,7 +60,9 @@ const PublicCalculators = lazy(() => import('@/pages/dashboard/Modules').then((m
 const Announcements = lazy(() => import('@/pages/dashboard/Modules').then((m) => ({ default: m.Announcements })))
 const DocumentReview = lazy(() => import('@/pages/dashboard/Documents').then((m) => ({ default: m.DocumentReview })))
 const PropertyDetails = lazy(() => import('@/pages/public/PropertyDetails'))
+const OpenHousesPage = lazy(() => import('@/pages/public/OpenHousesPage'))
 
+// shown while a page is loading
 function Loading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading">
@@ -74,9 +77,9 @@ function Shell() {
   useEffect(() => { document.documentElement.classList.toggle('dark', theme === 'dark') }, [theme])
   useEffect(() => { void ensureSeedDocs() }, [ensureSeedDocs])
   useEffect(() => {
-    // v1 stored plaintext demo passwords; remove it so no plaintext credentials remain in the browser
+    // remove old v1 data, it had plain passwords
     try { localStorage.removeItem('estateverse-demo-v1') } catch { /* storage unavailable */ }
-    // keep every open tab consistent (logout, role changes, new data) by re-hydrating on storage events
+    // keep all open tabs in sync
     const onStorage = (e: StorageEvent) => { if (e.key === STORAGE_KEY) void useStore.persist.rehydrate() }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -98,6 +101,7 @@ export default function App() {
             <Route path="rent" element={<Marketplace fixedType="rent" title="Homes for rent" key="rent" />} />
             <Route path="properties" element={<Marketplace title="All properties" key="all" />} />
             <Route path="property/:id" element={<PropertyDetails />} />
+            <Route path="open-houses" element={<OpenHousesPage />} />
             <Route path="compare" element={<Compare />} />
             <Route path="sell" element={<Sell />} />
             <Route path="agents" element={<Agents />} />
@@ -170,7 +174,7 @@ export default function App() {
           </Route>
         </Routes>
         </Suspense>
-        <Toaster position="bottom-right" theme={theme} richColors closeButton toastOptions={{ style: { fontFamily: 'var(--font-sans)', borderRadius: 14 } }} />
+        <Toaster position="bottom-right" theme={theme} richColors closeButton toastOptions={{ className: 'app-toast' }} />
       </BrowserRouter>
     </MotionConfig>
   )

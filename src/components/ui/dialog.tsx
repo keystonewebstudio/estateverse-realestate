@@ -73,6 +73,7 @@ export function Sheet({ open, onOpenChange, title, children, side = 'right' }: {
   )
 }
 
+// asks before doing the action
 export function ConfirmDialog({
   open, onOpenChange, title, description, confirmLabel = 'Confirm', danger, onConfirm,
 }: { open: boolean; onOpenChange: (v: boolean) => void; title: string; description: string; confirmLabel?: string; danger?: boolean; onConfirm: () => void }) {

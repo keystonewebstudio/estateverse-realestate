@@ -7,7 +7,7 @@ import { addDays, isoDate } from '@/lib/utils'
 
 const S = () => useStore.getState()
 const as = (email: string) => { S().logout(); const r = S().quickLogin(email); if (!r.ok) throw new Error(r.error); return S().users.find((u) => u.email === email)! }
-/** Completes a one-time-code step the way the UI does (the code comes from the simulated inbox). */
+// get the code and verify
 const code = (email: string, purpose: 'verify' | 'reset') => { const r = S().requestCode(email, purpose); return r.ok ? r.message! : '' }
 const verify = (u: { id: string; email: string }) => S().verifyUser(u.id, code(u.email, 'verify'))
 const BUYER = 'buyer@estateverse.com', SELLER = 'seller@estateverse.com', AGENT = 'agent@estateverse.com', ADMIN = 'admin@estateverse.com'
@@ -21,12 +21,12 @@ const listing = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(async () => {
   localStorage.clear()
-  // Tests run against a rich fixture; the shipped app itself starts empty (admin only).
+  // tests use sample data, the real app starts empty
   useStore.setState({ ...testFixtureData(), currentUserId: null, sessionExpiresAt: null, seededDocs: false })
   await S().ensureSeedDocs()
 })
 
-/* ------------------------------ A. Registration & login ------------------------------ */
+// a. registration & login
 describe('Workflow A: registration, login, sessions', () => {
   it('validates, prevents duplicates, hashes, verifies, then logs in to the right role', async () => {
     const base = { name: 'Nora Lane', email: 'nora@example.com', role: 'seller' as const, phone: '(512) 555-0100', city: 'Austin', state: 'TX' }
@@ -103,7 +103,7 @@ describe('Workflow A: registration, login, sessions', () => {
   })
 })
 
-/* ------------------------------ B + K. Listings & price changes ------------------------------ */
+// b + k. listings & price changes
 describe('Workflow B: listing → approval → marketplace', () => {
   it('draft and pending listings are not public until an admin approves', () => {
     as(SELLER)
@@ -150,7 +150,7 @@ describe('Workflow B: listing → approval → marketplace', () => {
   })
 })
 
-/* ------------------------------ C. Search ------------------------------ */
+// c. search
 describe('Workflow C: search, favourites, saved searches', () => {
   it('saved searches alert buyers when a matching listing is approved', () => {
     as(BUYER)
@@ -167,7 +167,7 @@ describe('Workflow C: search, favourites, saved searches', () => {
   })
 })
 
-/* ------------------------------ D. Appointments ------------------------------ */
+// d. appointments
 describe('Workflow D: appointments', () => {
   it('validates, prevents collisions and duplicates, and only agents confirm', () => {
     const date = future(4)
@@ -176,7 +176,7 @@ describe('Workflow D: appointments', () => {
     expect(S().requestAppointment({ propertyId: 'p_007', buyerId: 'u_buyer', agentId: 'u_agent3', date, time: '10:30' }).ok).toBe(false) // invalid slot
     expect(S().requestAppointment({ propertyId: 'p_007', buyerId: 'u_buyer2', agentId: 'u_agent3', date, time: '10:00' }).ok).toBe(false) // for someone else
     expect(S().requestAppointment({ propertyId: 'p_024', buyerId: 'u_buyer', agentId: 'u_agent4', date, time: '10:00' }).ok).toBe(false) // draft listing
-    // US practice (NAR settlement, Aug 17 2024): a written buyer agreement is required before touring
+    // agreement is needed before touring
     const noAgreement = S().requestAppointment({ propertyId: 'p_007', buyerId: 'u_buyer', agentId: 'u_agent3', date, time: '10:00' })
     expect(noAgreement.ok).toBe(false)
     expect(noAgreement.ok ? '' : noAgreement.error).toMatch(/buyer agreement/i)
@@ -202,7 +202,7 @@ describe('Workflow D: appointments', () => {
   })
 })
 
-/* ------------------------------ E. Offers ------------------------------ */
+// e. offers
 describe('Workflow E: offers & negotiation', () => {
   it('enforces the offer state machine and closes competing offers on acceptance', () => {
     const me = as(BUYER)
@@ -238,7 +238,7 @@ describe('Workflow E: offers & negotiation', () => {
     expect(S().offers.find((x) => x.id === 'o_02')!.status).toBe('Rejected') // competing offer closed
     expect(S().withdrawOffer(myId).ok).toBe(false) // terminal
 
-    // accepted offer → deal under contract with escrow steps
+    // accepted offer -> deal under contract with escrow steps
     const deal = S().deals.find((d) => d.offerId === myId)!
     expect(deal.status).toBe('Under Contract')
     expect(deal.price).toBe(535_000)
@@ -274,7 +274,7 @@ describe('Workflow E: offers & negotiation', () => {
   })
 })
 
-/* ------------------------------ F. Leads / CRM ------------------------------ */
+// f. leads / CRM
 describe('Workflow F: inquiry → lead → CRM', () => {
   it('creates a lead and first-contact task, and enforces stage order and ownership', () => {
     as('sophia.n@example.com')
@@ -301,7 +301,7 @@ describe('Workflow F: inquiry → lead → CRM', () => {
   })
 })
 
-/* ------------------------------ G. Documents ------------------------------ */
+// g. documents
 describe('Workflow G: documents', () => {
   it('uploads with hash → pending admin review → reviewed; integrity check detects changes', async () => {
     as(BUYER)
@@ -324,7 +324,7 @@ describe('Workflow G: documents', () => {
   })
 })
 
-/* ------------------------------ H. Rentals ------------------------------ */
+// h. rentals
 describe('Workflow H: rental management', () => {
   it('application → approval → lease + rent ledger; maintenance flows forward', () => {
     as('daniel.b@example.com')
@@ -358,7 +358,7 @@ describe('Workflow H: rental management', () => {
   })
 })
 
-/* ------------------------------ I. Open houses ------------------------------ */
+// i. open houses
 describe('Workflow I: open houses', () => {
   it('validates events, registers buyers, enforces capacity', () => {
     as(SELLER)
@@ -379,7 +379,7 @@ describe('Workflow I: open houses', () => {
   })
 })
 
-/* ------------------------------ Admin & agents ------------------------------ */
+// admin & agents
 describe('Admin controls & AI-agent idempotency', () => {
   it('admin-only actions are refused for other roles and audited for admins', () => {
     as(AGENT)
@@ -431,7 +431,7 @@ describe('Admin controls & AI-agent idempotency', () => {
 })
 
 
-/* ------------------------------ Fresh install: the full US sequence from zero ------------------------------ */
+// fresh install: the full us sequence from zero
 describe('Fresh install: agent → seller → admin → buyer, from an empty database', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -449,7 +449,7 @@ describe('Fresh install: agent → seller → admin → buyer, from an empty dat
 
   it('runs the whole sequence and enforces each US rule on the way', async () => {
     expect(S().properties).toHaveLength(0)
-    // 1. agent registers with a license → pending until admin verifies
+    // 1. agent registers with a license -> pending until admin verifies
     expect((await S().register({ name: 'Tom Agent', email: 'tom@x.com', role: 'agent', password: 'Strong123', phone: '1', city: 'Austin', state: 'TX' })).ok).toBe(false) // license required
     const agent = await reg('Tom Agent', 'tom@x.com', 'agent', { license: 'TX-0654321', licenseState: 'TX' })
     expect(S().users.find((u) => u.id === agent.id)!.approval).toBe('pending')
@@ -475,7 +475,7 @@ describe('Fresh install: agent → seller → admin → buyer, from an empty dat
     S().logout()
     await S().login('admin@estateverse.com', ADMIN_PASSWORD)
     expect(S().approveListing(pid, agent.id).ok).toBe(true)
-    // 6. buyer: agreement → viewing → offer (with lead-paint acknowledgment)
+    // 6. buyer: agreement -> viewing -> offer (with lead-paint acknowledgment)
     const buyer = await reg('Ben Buyer', 'ben@x.com', 'buyer')
     S().logout()
     await S().login('ben@x.com', 'Strong123')
@@ -485,7 +485,7 @@ describe('Fresh install: agent → seller → admin → buyer, from an empty dat
     expect(S().submitOffer(pid, 440_000, '', defaultTerms(440_000)).ok).toBe(false) // must acknowledge lead paint
     const offer = S().submitOffer(pid, 440_000, 'Pre-approved', { ...defaultTerms(440_000), leadPaintAcknowledged: true })
     expect(offer.ok).toBe(true)
-    // 7. seller accepts → under contract; agent completes escrow → Sold
+    // 7. seller accepts -> under contract; agent completes escrow -> Sold
     S().logout()
     await S().login('sara@x.com', 'Strong123')
     expect(S().acceptOffer(offer.ok ? offer.id! : '').ok).toBe(true)
@@ -515,7 +515,7 @@ describe('Fresh install: agent → seller → admin → buyer, from an empty dat
   })
 })
 
-/* ------------------------------ AI assistant understanding ------------------------------ */
+// AI assistant understanding
 describe('AI assistant understands free-form questions', () => {
   const ctx = (userId: string | null, last: string[] = []): AssistantContext => {
     const s = S()

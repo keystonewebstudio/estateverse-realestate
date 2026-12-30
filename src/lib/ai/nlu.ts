@@ -1,7 +1,4 @@
-/**
- * Lightweight natural-language understanding for the EstateVerse assistant (runs locally, no external model):
- * normalisation, synonym expansion (incl. common Roman-Urdu/Hindi words), typo tolerance and keyword scoring.
- */
+// text cleanup for the assistant: typos, synonyms, roman urdu
 
 const CONTRACTIONS: [RegExp, string][] = [
   [/\bwhat's\b/g, 'what is'], [/\bwhats\b/g, 'what is'], [/\bhow's\b/g, 'how is'], [/\bi'm\b/g, 'i am'], [/\bim\b/g, 'i am'], [/\bcan't\b/g, 'cannot'],
@@ -11,7 +8,7 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\bba\b|\bbaths?\b|\bbathrooms?\b/g, 'bathroom'], [/\bhoa'?s\b/g, 'hoa'],
 ]
 
-/** Roman-Urdu / Hindi → English keywords (meaning only; replies stay in English). */
+// roman urdu to english words
 const ROMAN_URDU: Record<string, string> = {
   ghar: 'house', makan: 'house', makaan: 'house', kothi: 'house', flat: 'apartment', kamra: 'bedroom', kamre: 'bedroom', kamray: 'bedroom',
   kiraya: 'rent', kiraye: 'rent', kirae: 'rent', kirayedar: 'tenant', sasta: 'cheap', saste: 'cheap', sasti: 'cheap', mehnga: 'expensive', mehenga: 'expensive', mehngi: 'expensive',
@@ -22,7 +19,7 @@ const ROMAN_URDU: Record<string, string> = {
   shukriya: 'thanks', shukria: 'thanks', madad: 'help', mujhe: 'me', aur: 'and', ya: 'or', wala: '', wali: '', ke: '', ki: '', ka: '', mein: 'in', main: 'in', se: 'from',
 }
 
-/** Domain synonyms → canonical keyword used by intent rules. */
+// different words with the same meaning
 const SYNONYMS: Record<string, string> = {
   home: 'house', homes: 'house', houses: 'house', property: 'house', properties: 'house', listing: 'house', listings: 'house', place: 'house', places: 'house', residence: 'house',
   condos: 'condo', condominium: 'condo', apartments: 'apartment', apt: 'apartment', apts: 'apartment', townhome: 'townhouse', townhomes: 'townhouse', townhouses: 'townhouse', villas: 'villa', lofts: 'loft',
@@ -41,7 +38,7 @@ const SYNONYMS: Record<string, string> = {
 
 export const STOP = new Set(['a', 'an', 'the', 'is', 'are', 'am', 'i', 'me', 'my', 'you', 'your', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'it', 'this', 'that', 'do', 'does', 'can', 'could', 'would', 'should', 'please', 'with', 'about', 'tell', 'what', 'how', 'show', 'give', 'want', 'need', 'some', 'any', 'there', 'be', 'at', 'from', 'by', 'have', 'has'])
 
-/** Words the assistant knows; used to correct typos (e.g. "morgage" → "mortgage"). */
+// known words, used to fix typos
 const VOCAB = [
   'mortgage', 'earnest', 'escrow', 'closing', 'contingency', 'contingencies', 'inspection', 'appraisal', 'preapproval', 'approved', 'approval', 'insurance', 'property', 'properties',
   'apartment', 'townhouse', 'condo', 'house', 'bedroom', 'bathroom', 'garage', 'swimming', 'expensive', 'cheapest', 'affordable', 'recommend', 'recommendation', 'compare', 'valuation',
@@ -87,7 +84,7 @@ export function correctWord(w: string): string {
 
 export interface Normalized { raw: string; text: string; tokens: string[]; set: Set<string> }
 
-/** Lower-case, expand contractions/abbreviations, translate Roman-Urdu, fix typos, map synonyms. */
+// clean and normalise the question
 export function normalize(input: string): Normalized {
   let t = ' ' + input.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9$.,%'/\-\s?]/g, ' ') + ' '
   for (const [re, rep] of CONTRACTIONS) t = t.replace(re, rep)
@@ -105,12 +102,12 @@ export function normalize(input: string): Normalized {
   return { raw: input, text, tokens, set: new Set(tokens) }
 }
 
-/** True when any of the keywords/phrases occur. Phrases are matched against the normalised text. */
+// true if any of these words are in the question
 export function has(n: Normalized, ...keys: string[]) {
   return keys.some((k) => (k.includes(' ') ? n.text.includes(` ${k} `) || n.text.includes(` ${k}`) : n.set.has(k) || n.text.includes(` ${k} `)))
 }
 
-/** Similarity of a question to a keyword list (0..1), used to rank knowledge-base answers. */
+// how close a question is to a keyword list
 export function overlap(n: Normalized, keywords: string[]) {
   let hit = 0
   for (const k of keywords) {
@@ -124,7 +121,7 @@ export function overlap(n: Normalized, keywords: string[]) {
   return hit
 }
 
-/** Ordinal / pronoun references to the previous result list ("the first one", "second", "it", "this house"). */
+// "the first one", "second", "this house" etc
 export function referenceIndex(n: Normalized): number | 'all' | null {
   if (has(n, 'these', 'them', 'those', 'both', 'all of them')) return 'all'
   const ord: [string, number][] = [['first', 0], ['1st', 0], ['second', 1], ['2nd', 1], ['third', 2], ['3rd', 2], ['fourth', 3], ['4th', 3], ['last', -1]]

@@ -1,4 +1,4 @@
-/** Real SHA-256 via the browser's Web Crypto API (crypto.subtle). */
+// sha-256 from the browser
 const toHex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('')
 
 export async function sha256Buffer(data: ArrayBuffer): Promise<string> {
@@ -14,10 +14,7 @@ export async function sha256Text(text: string): Promise<string> {
   return sha256Buffer(new TextEncoder().encode(text).buffer as ArrayBuffer)
 }
 
-/**
- * SIMULATED ledger reference. This is NOT a blockchain transaction — no network is contacted.
- * It derives a deterministic, transaction-looking identifier from the hash purely for UI demonstration.
- */
+// fake transaction id made from the hash, not a real blockchain
 export function simulatedTxFromHash(hash: string) {
   const tx = '0x' + (hash + hash).slice(7, 71)
   const block = 18_000_000 + (parseInt(hash.slice(0, 6) || '0', 16) % 900_000)
@@ -26,11 +23,8 @@ export function simulatedTxFromHash(hash: string) {
 
 export const shortHash = (h: string, n = 10) => (h ? `${h.slice(0, n)}…${h.slice(-6)}` : '—')
 
-/* ---------------- Password hashing (demo-grade, client-side) ----------------
- * PBKDF2-HMAC-SHA-256, 100,000 iterations, 16-byte random salt, 256-bit output.
- * Plaintext passwords are never stored. Because this is a frontend-only demo, the hashes
- * still live in the browser's localStorage, so this is NOT production authentication.
- */
+// password hashing with PBKDF2 and a random salt
+// demo only, everything stays in the browser
 export const PBKDF2_ITERATIONS = 100_000
 
 export function generateSalt(bytes = 16): string {
@@ -47,7 +41,7 @@ export async function hashPassword(password: string, saltHex: string): Promise<s
   return toHex(bits)
 }
 
-/** Constant-time-style comparison of two hex digests. */
+// compare two hashes
 export function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false
   let r = 0

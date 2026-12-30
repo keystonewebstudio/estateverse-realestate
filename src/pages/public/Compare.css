@@ -1,0 +1,68 @@
+@reference "../../index.css";
+
+@layer components {
+  /* compare view */
+  .compare-container-on {
+    @apply mx-auto max-w-7xl px-5 py-10 lg:px-8;
+  }
+
+  .compare-hint {
+    @apply mb-4 text-sm text-muted;
+  }
+
+  .compare-card {
+    @apply overflow-x-auto scrollbar-thin;
+  }
+
+  .compare-table {
+    @apply w-full min-w-[720px] text-sm;
+  }
+
+  .compare-box {
+    @apply w-44 p-4;
+  }
+
+  .compare-box-2 {
+    @apply p-4 text-left align-top font-normal;
+  }
+
+  .compare-image {
+    @apply aspect-[4/3] w-full max-w-xs rounded-xl;
+  }
+
+  .compare-link {
+    @apply mt-3 block font-bold hover:text-gold-600;
+  }
+
+  .compare-remove-btn {
+    @apply mt-1 text-xs font-semibold text-red-600 hover:underline;
+  }
+
+  .compare-box-3 {
+    @apply border-t border-line;
+  }
+
+  .compare-box-4 {
+    @apply p-4 text-xs font-bold tracking-wider text-muted uppercase;
+  }
+
+  .compare-box-5 {
+    @apply p-4 font-semibold;
+  }
+
+  .compare-box-5-on {
+    @apply bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300;
+  }
+
+  .compare-label {
+    @apply flex items-center gap-1.5;
+  }
+
+  .compare-box-6 {
+    @apply p-4 text-[13px] text-muted;
+  }
+
+  .compare-check-icon {
+    @apply size-4 text-teal-600;
+  }
+}

@@ -1,0 +1,259 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .auth-title {
+    @apply text-3xl font-semibold;
+  }
+
+  .auth-note {
+    @apply mt-1.5 text-sm text-muted;
+  }
+
+  .auth-note-2 {
+    @apply mt-6 text-center text-sm text-muted;
+  }
+
+  .auth-link {
+    @apply font-bold text-fg hover:underline;
+  }
+
+  .auth-icon-box {
+    @apply grid size-12 place-items-center rounded-2xl bg-gold-100 text-gold-700 dark:bg-gold-500/15 dark:text-gold-300;
+  }
+
+  .auth-title-2 {
+    @apply mt-4 text-3xl font-semibold;
+  }
+
+  /* auth layout */
+  .auth-layout-grid {
+    @apply grid min-h-screen lg:grid-cols-2;
+  }
+
+  .auth-layout-search-tour-offer-box {
+    @apply relative hidden overflow-hidden bg-navy-950 lg:block;
+  }
+
+  .auth-layout-overlay {
+    @apply absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/30;
+  }
+
+  .auth-layout-search-tour-offer-stack {
+    @apply relative flex h-full flex-col justify-between p-10;
+  }
+
+  .auth-layout-search-tour-offer-box-2 {
+    @apply max-w-md text-white;
+  }
+
+  .auth-layout-search-tour-offer-text {
+    @apply text-4xl leading-tight;
+  }
+
+  .auth-layout-estateverse-ai-powered-text {
+    @apply mt-4 text-sm text-white/60;
+  }
+
+  .auth-layout-stack {
+    @apply flex flex-col;
+  }
+
+  .auth-layout-row {
+    @apply flex items-center justify-between p-5 lg:justify-end;
+  }
+
+  .auth-layout-row-2 {
+    @apply flex items-center gap-2;
+  }
+
+  .auth-layout-back-site-link {
+    @apply text-sm font-semibold text-muted hover:text-fg;
+  }
+
+  .auth-layout-row-3 {
+    @apply flex flex-1 items-center justify-center px-5 pb-12;
+  }
+
+  .auth-layout-box {
+    @apply w-full max-w-[440px];
+  }
+
+  /* demo note */
+  .demo-note-frontend-only-demo-text {
+    @apply mt-6 flex gap-2 rounded-xl border border-dashed border-gold-400/60 bg-gold-50 p-3 text-[12px] text-gold-700 dark:bg-gold-500/5 dark:text-gold-300;
+  }
+
+  .demo-note-shield-alert-icon {
+    @apply size-4 shrink-0;
+  }
+
+  /* login */
+  .login-fresh-installation-box {
+    @apply mt-6 rounded-2xl border border-gold-300 bg-gold-50/70 p-4 text-sm dark:bg-gold-500/5;
+  }
+
+  .login-fresh-installation-text {
+    @apply flex items-center gap-2 font-bold;
+  }
+
+  .login-shield-check-icon {
+    @apply size-4 text-gold-600;
+  }
+
+  .login-only-platform-administrator-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .login-admin-text {
+    @apply mt-2 text-xs;
+  }
+
+  .login-fill-btn {
+    @apply ml-1 font-bold text-gold-700 underline dark:text-gold-300;
+  }
+
+  .login-btn {
+    @apply absolute top-1/2 right-3 -translate-y-1/2 text-muted;
+  }
+
+  .login-row {
+    @apply flex items-center justify-end text-sm;
+  }
+
+  .login-forgot-password-link {
+    @apply font-semibold text-gold-600 hover:underline dark:text-gold-300;
+  }
+
+  /* otp input */
+  .otp-input-row {
+    @apply flex justify-between gap-2;
+  }
+
+  .otp-input {
+    @apply h-14 w-full rounded-xl border border-line surface text-center text-2xl font-semibold focus:border-gold-400 focus:ring-4 focus:ring-gold-400/15 focus:outline-none;
+  }
+
+  /* demo inbox */
+  .demo-inbox-simulated-inbox-box {
+    @apply rounded-2xl border border-teal-300/60 bg-teal-50 p-4 text-sm dark:bg-teal-500/10;
+  }
+
+  .demo-inbox-simulated-inbox-text {
+    @apply flex items-center gap-2 font-bold text-teal-700 dark:text-teal-300;
+  }
+
+  .demo-inbox-code-note {
+    @apply mt-1 text-muted;
+  }
+
+  .demo-inbox-value {
+    @apply font-mono text-base tracking-widest text-fg;
+  }
+
+  .demo-inbox-email-was-sent-note {
+    @apply mt-1 text-[11px] text-muted;
+  }
+
+  /* register */
+  .register-real-estate-agents-note {
+    @apply mt-2 text-sm text-muted;
+  }
+
+  .register-list {
+    @apply mt-5 space-y-2 rounded-2xl surface-2 p-4 text-sm;
+  }
+
+  .register-link {
+    @apply mt-6 block;
+  }
+
+  .register-icon-box {
+    @apply grid size-12 place-items-center rounded-2xl bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300;
+  }
+
+  .register-row {
+    @apply mt-4 flex items-center justify-between text-sm;
+  }
+
+  .register-finish-later-link {
+    @apply flex items-center gap-1 font-semibold text-muted hover:text-fg;
+  }
+
+  .register-btn {
+    @apply font-semibold text-gold-600 disabled:text-muted dark:text-gold-300;
+  }
+
+  .register-account-type-grid {
+    @apply mt-6 grid grid-cols-3 gap-2;
+  }
+
+  .register-btn-2 {
+    @apply flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center text-xs font-bold transition;
+  }
+
+  .register-btn-2-on {
+    @apply border-gold-400 bg-gold-50 dark:bg-gold-500/10;
+  }
+
+  .register-btn-2-off {
+    @apply border-line hover:border-gold-300;
+  }
+
+  .register-box {
+    @apply size-5 text-gold-500;
+  }
+
+  .register-form {
+    @apply mt-5 grid gap-4 sm:grid-cols-2;
+  }
+
+  .register-label {
+    @apply flex items-start gap-2 text-sm;
+  }
+
+  .register-input {
+    @apply mt-0.5 size-4 accent-[#b98c3c];
+  }
+
+  .register-text {
+    @apply mt-1 text-xs font-medium text-red-600;
+  }
+
+  /* forgot password */
+  .forgot-password-row {
+    @apply mt-6 flex gap-1.5;
+  }
+
+  .forgot-password-label {
+    @apply h-1.5 flex-1 rounded-full;
+  }
+
+  .forgot-password-label-on {
+    @apply bg-gold-400;
+  }
+
+  .forgot-password-label-off {
+    @apply surface-2;
+  }
+
+  .forgot-password-box {
+    @apply mt-6 space-y-4;
+  }
+
+  .forgot-password-enter-email-account-note {
+    @apply text-sm text-muted;
+  }
+
+  .forgot-password-text {
+    @apply text-xs font-medium text-red-600;
+  }
+
+  .forgot-password-text-2 {
+    @apply mt-6 text-center text-sm;
+  }
+
+  .forgot-password-back-sign-link {
+    @apply font-semibold text-muted hover:text-fg;
+  }
+}

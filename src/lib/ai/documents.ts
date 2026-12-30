@@ -1,6 +1,6 @@
 import type { DocCategory } from '@/types'
 
-/** Rule-based (regex) field extraction & summarisation — a demonstration, not an LLM. */
+// finds fields in a document with regex
 export interface Extracted { label: string; value: string }
 
 const PATTERNS: Array<[string, RegExp]> = [

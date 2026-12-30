@@ -1,9 +1,7 @@
 import type { PropertyCategory } from '@/types'
 
-/**
- * ILLUSTRATIVE deterministic valuation. Not a trained ML model and not an appraisal.
- * Base $/sq ft figures are rounded demo assumptions for each metro.
- */
+// estimate from price per sq ft, not a real appraisal
+// the base rates are demo values
 export const METRO_PPSF: Record<string, number> = {
   'New York': 1180, 'San Francisco': 1050, 'Los Angeles': 760, Boston: 820, Seattle: 610, 'San Diego': 720, Miami: 560,
   Austin: 410, Chicago: 360, Dallas: 290, Houston: 245, Orlando: 255,

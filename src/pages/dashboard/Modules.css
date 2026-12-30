@@ -1,0 +1,295 @@
+@reference "../../index.css";
+
+/* messages list scrolls inside the box */
+.message-thread {
+  max-height: 440px;
+}
+
+@layer components {
+  /* used in more than one place on this page */
+  .modules-note {
+    @apply text-xs text-muted;
+  }
+
+  .modules-note-2 {
+    @apply text-sm text-muted;
+  }
+
+  .modules-note-3 {
+    @apply p-5 text-sm text-muted;
+  }
+
+  .modules-box {
+    @apply min-w-0 flex-1;
+  }
+
+  .modules-note-4 {
+    @apply truncate text-xs text-muted;
+  }
+
+  .modules-row {
+    @apply flex items-center gap-3;
+  }
+
+  /* open houses */
+  .open-houses-grid {
+    @apply grid gap-4 lg:grid-cols-2;
+  }
+
+  .open-houses-image {
+    @apply h-28 w-32 shrink-0 rounded-xl;
+  }
+
+  .open-houses-box {
+    @apply min-w-0 flex-1 text-sm;
+  }
+
+  .open-houses-row {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .open-houses-link {
+    @apply font-bold hover:underline;
+  }
+
+  .open-houses-text {
+    @apply mt-1 font-semibold;
+  }
+
+  .open-houses-who-came-box {
+    @apply mt-2 space-y-1 text-xs;
+  }
+
+  .open-houses-label {
+    @apply flex items-center gap-2;
+  }
+
+  .open-houses-input {
+    @apply size-4 accent-[#3f8f86];
+  }
+
+  .open-houses-registered-text {
+    @apply mt-1 text-xs;
+  }
+
+  .open-houses-group {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+
+  .open-houses-grid-2 {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .open-houses-date-time-changes-note {
+    @apply text-xs text-muted sm:col-span-2;
+  }
+
+  /* messages */
+  .messages-card {
+    @apply grid min-h-[520px] overflow-hidden md:grid-cols-[300px_1fr];
+  }
+
+  .messages-list {
+    @apply max-h-[600px] overflow-y-auto border-b border-line md:border-r md:border-b-0 scrollbar-thin;
+  }
+
+  .messages-btn {
+    @apply flex w-full gap-3 border-b border-line px-4 py-3 text-left transition hover:bg-[var(--surface-2)];
+  }
+
+  .messages-btn-on {
+    @apply bg-[var(--surface-2)];
+  }
+
+  .messages-row {
+    @apply flex justify-between gap-2;
+  }
+
+  .messages-text {
+    @apply truncate text-sm font-bold;
+  }
+
+  .messages-badge {
+    @apply rounded-full bg-gold-400 px-1.5 text-[10px] font-bold text-navy-950;
+  }
+
+  .messages-note {
+    @apply truncate text-[11px] text-muted;
+  }
+
+  .messages-stack {
+    @apply flex flex-col;
+  }
+
+  .messages-box {
+    @apply border-b border-line px-5 py-3;
+  }
+
+  .messages-label {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .messages-scroll {
+    @apply flex-1 space-y-3 overflow-y-auto p-5 scrollbar-thin;
+  }
+
+  .messages-row-2 {
+    @apply flex;
+  }
+
+  .messages-row-2-on {
+    @apply justify-end;
+  }
+
+  .messages-box-2 {
+    @apply max-w-[80%] rounded-2xl px-4 py-2 text-sm;
+  }
+
+  .messages-box-2-on {
+    @apply rounded-tr-sm bg-navy-900 text-white dark:bg-gold-400 dark:text-navy-950;
+  }
+
+  .messages-box-2-off {
+    @apply rounded-tl-sm surface-2;
+  }
+
+  .messages-text-2 {
+    @apply mt-1 text-[10px] opacity-60;
+  }
+
+  .messages-form {
+    @apply flex gap-2 border-t border-line p-3;
+  }
+
+  /* saved searches */
+  .saved-searches-grid {
+    @apply grid gap-6 xl:grid-cols-[1.3fr_1fr];
+  }
+
+  .saved-searches-current-match-item {
+    @apply flex flex-wrap items-center gap-3 border-b border-line px-5 py-4 last:border-0;
+  }
+
+  .saved-searches-item {
+    @apply flex items-center justify-between gap-2 border-b border-line px-5 py-2.5 text-sm last:border-0;
+  }
+
+  .saved-searches-btn {
+    @apply min-w-0 truncate text-left font-semibold hover:underline;
+  }
+
+  .saved-searches-results-label {
+    @apply shrink-0 text-xs text-muted;
+  }
+
+  /* team */
+  .team-grid {
+    @apply mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4;
+  }
+
+  .team-see-team-totals-card {
+    @apply mb-5 p-4 text-sm;
+  }
+
+  .team-link {
+    @apply font-semibold hover:underline;
+  }
+
+  /* clients */
+  .clients-cell {
+    @apply max-w-72 text-xs;
+  }
+
+  /* num */
+  .calc-input-label {
+    @apply pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-muted;
+  }
+
+  /* row */
+  .calc-row {
+    @apply flex justify-between border-b border-line py-1.5 text-sm last:border-0;
+  }
+
+  .calc-row-on {
+    @apply font-bold;
+  }
+
+  /* calculators */
+  .calculators-group {
+    @apply mb-5 flex flex-wrap items-center gap-3;
+  }
+
+  .calculators-grid {
+    @apply grid gap-6 lg:grid-cols-2;
+  }
+
+  .calculators-card {
+    @apply grid gap-4 p-5 sm:grid-cols-2;
+  }
+
+  .calculators-text {
+    @apply text-5xl font-semibold;
+  }
+
+  .calculators-note {
+    @apply mt-3 text-xs text-muted;
+  }
+
+  .calculators-grid-2 {
+    @apply grid grid-cols-2 gap-3;
+  }
+
+  .calculators-box {
+    @apply rounded-xl surface-2 p-3;
+  }
+
+  .calculators-text-2 {
+    @apply text-2xl font-semibold;
+  }
+
+  .calculators-text-2-on {
+    @apply text-red-600;
+  }
+
+  .calculators-calculator-icon {
+    @apply size-6 text-gold-500;
+  }
+
+  /* public calculators */
+  .public-calculators-tools-container {
+    @apply mx-auto max-w-6xl px-5 py-10 lg:px-8;
+  }
+
+  .public-calculators-tools-eyebrow {
+    @apply eyebrow mb-2;
+  }
+
+  .public-calculators-home-finance-calculators-title {
+    @apply mb-6 text-4xl font-semibold sm:text-5xl;
+  }
+
+  /* announcements */
+  .announcements-grid {
+    @apply grid gap-6 lg:grid-cols-[1.2fr_1fr];
+  }
+
+  .announcements-card {
+    @apply space-y-4 p-5;
+  }
+
+  .announcements-item {
+    @apply border-b border-line px-5 py-3 text-sm last:border-0;
+  }
+
+  .announcements-item-2 {
+    @apply flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4 text-sm last:border-0;
+  }
+
+  .announcements-text {
+    @apply mt-1 whitespace-pre-wrap;
+  }
+
+  .announcements-row {
+    @apply flex gap-2;
+  }
+}

@@ -1,0 +1,62 @@
+@reference "../../index.css";
+
+@layer components {
+  /* price history */
+  .price-history-price-history-text {
+    @apply mb-3 font-bold;
+  }
+
+  .price-history-list {
+    @apply space-y-2 text-sm;
+  }
+
+  .price-history-item {
+    @apply flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0;
+  }
+
+  .price-history-label {
+    @apply flex items-center gap-2 font-semibold;
+  }
+
+  /* open houses panel */
+  .open-houses-panel-upcoming-open-houses-text {
+    @apply mb-3 flex items-center gap-2 font-bold;
+  }
+
+  .open-houses-panel-calendar-days-icon {
+    @apply size-4 text-gold-500;
+  }
+
+  .open-houses-panel-registered-item {
+    @apply rounded-xl surface-2 p-3 text-sm;
+  }
+
+  .open-houses-panel-registered-note {
+    @apply flex items-center gap-1 text-xs text-muted;
+  }
+
+  .open-houses-panel-text {
+    @apply mt-1 text-xs;
+  }
+
+  .open-houses-panel-sign-register-link {
+    @apply text-xs font-bold underline;
+  }
+
+  .open-houses-panel-registration-buyer-tenant-label {
+    @apply text-xs text-muted;
+  }
+
+  /* rental application dialog */
+  .rental-application-dialog-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .rental-application-dialog-home-does-not-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .rental-application-dialog-demo-application-credit-note {
+    @apply mt-3 text-xs text-muted;
+  }
+}

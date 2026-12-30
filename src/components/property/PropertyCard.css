@@ -1,0 +1,139 @@
+@reference "../../index.css";
+
+@layer components {
+  /* save button */
+  .save-button-btn {
+    @apply grid size-9 place-items-center rounded-full bg-white/90 text-navy-900 shadow-md backdrop-blur transition hover:scale-105;
+  }
+
+  .save-button-heart-icon {
+    @apply size-[17px] transition;
+  }
+
+  .save-button-heart-icon-on {
+    @apply fill-red-500 text-red-500;
+  }
+
+  /* compare button */
+  .compare-button-btn {
+    @apply grid size-9 place-items-center rounded-full shadow-md backdrop-blur transition hover:scale-105;
+  }
+
+  .compare-button-btn-on {
+    @apply bg-gold-400 text-navy-950;
+  }
+
+  .compare-button-btn-off {
+    @apply bg-white/90 text-navy-900;
+  }
+
+  /* property card */
+  .property-card {
+    @apply card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
+  }
+
+  .property-card-on {
+    @apply sm:flex;
+  }
+
+  .property-card-on-2 {
+    @apply ring-2 ring-gold-400;
+  }
+
+  .property-card-link {
+    @apply relative block;
+  }
+
+  .property-card-link-on {
+    @apply aspect-[4/3] sm:aspect-auto sm:w-72 sm:shrink-0;
+  }
+
+  .property-card-link-off {
+    @apply aspect-[4/3];
+  }
+
+  .property-card-image {
+    @apply h-full w-full transition-transform duration-700 group-hover:scale-[1.04];
+  }
+
+  .property-card-overlay {
+    @apply absolute inset-0 bg-gradient-to-t from-navy-950/55 via-transparent to-transparent;
+  }
+
+  .property-card-overlay-2 {
+    @apply absolute top-3 right-[92px] left-3 flex flex-wrap gap-1.5;
+  }
+
+  .property-card-overlay-3 {
+    @apply absolute top-3 right-3 flex gap-1.5;
+  }
+
+  .property-card-text {
+    @apply absolute bottom-3 left-4 text-[22px] font-semibold text-white drop-shadow;
+  }
+
+  .property-card-stack {
+    @apply flex flex-1 flex-col p-4;
+  }
+
+  .property-card-row {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .property-card-link-2 {
+    @apply line-clamp-2 font-sans text-[15px] leading-snug font-bold hover:text-gold-600 dark:hover:text-gold-300;
+  }
+
+  .property-card-label {
+    @apply shrink-0 text-[11px] font-bold tracking-wide text-muted uppercase;
+  }
+
+  .property-card-note {
+    @apply mt-1 flex items-center gap-1 text-[13px] text-muted;
+  }
+
+  .property-card-map-pin-icon {
+    @apply size-3.5 shrink-0;
+  }
+
+  .property-card-group {
+    @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[12.5px] font-semibold;
+  }
+
+  .property-card-label-2 {
+    @apply flex items-center gap-1.5 whitespace-nowrap;
+  }
+
+  .property-card-bed-double-icon {
+    @apply size-4 text-gold-500;
+  }
+
+  .property-card-note-2 {
+    @apply mt-3 line-clamp-2 text-sm text-muted;
+  }
+
+  /* property card skeleton */
+  .property-card-skeleton-card {
+    @apply card overflow-hidden;
+  }
+
+  .property-card-skeleton-box {
+    @apply aspect-[4/3] rounded-none;
+  }
+
+  .property-card-skeleton-box-2 {
+    @apply space-y-2.5 p-4;
+  }
+
+  .property-card-skeleton-box-3 {
+    @apply h-4 w-3/4 rounded;
+  }
+
+  .property-card-skeleton-box-4 {
+    @apply h-3 w-1/2 rounded;
+  }
+
+  .property-card-skeleton-box-5 {
+    @apply h-8 w-full rounded;
+  }
+}

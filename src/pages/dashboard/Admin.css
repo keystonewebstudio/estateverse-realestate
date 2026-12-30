@@ -1,0 +1,344 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .admin-note {
+    @apply text-xs text-muted;
+  }
+
+  .admin-card {
+    @apply mb-4 flex flex-col gap-3 p-4 sm:flex-row;
+  }
+
+  .admin-row {
+    @apply flex items-center gap-3;
+  }
+
+  .admin-row-2 {
+    @apply flex items-center gap-2;
+  }
+
+  .admin-cell {
+    @apply text-xs whitespace-nowrap;
+  }
+
+  .admin-grid {
+    @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4;
+  }
+
+  .admin-box {
+    @apply h-64 p-4;
+  }
+
+  .admin-note-2 {
+    @apply p-6 text-sm text-muted;
+  }
+
+  .admin-note-3 {
+    @apply truncate text-xs text-muted;
+  }
+
+  .admin-grid-2 {
+    @apply mt-6 grid gap-6 lg:grid-cols-2;
+  }
+
+  /* users admin */
+  .users-grid {
+    @apply mb-4 grid gap-3 sm:grid-cols-4;
+  }
+
+  .users-btn {
+    @apply card p-4 text-left transition hover:border-gold-300;
+  }
+
+  .users-btn-on {
+    @apply border-gold-400 ring-2 ring-gold-400/20;
+  }
+
+  .users-note {
+    @apply text-xs font-bold text-muted uppercase;
+  }
+
+  .users-text {
+    @apply text-2xl font-semibold;
+  }
+
+  .users-agent-license-verification-box {
+    @apply border-b border-line px-5 py-3;
+  }
+
+  .users-license-group {
+    @apply flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-0;
+  }
+
+  .users-license-box {
+    @apply min-w-0 flex-1;
+  }
+
+  .users-box {
+    @apply relative flex-1;
+  }
+
+  .users-search-icon {
+    @apply absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted;
+  }
+
+  .users-remove-btn {
+    @apply text-[11px] font-semibold text-muted underline;
+  }
+
+  .users-lets-broker-open-label {
+    @apply flex items-center gap-1.5 text-[11px];
+  }
+
+  .users-input {
+    @apply size-3.5 accent-[#b98c3c];
+  }
+
+  .users-make-broker-btn {
+    @apply text-[11px] font-semibold text-gold-600 underline;
+  }
+
+  .users-row {
+    @apply flex gap-1;
+  }
+
+  .users-cell {
+    @apply text-right whitespace-nowrap;
+  }
+
+  .users-becomes-agent-box {
+    @apply space-y-3 text-sm;
+  }
+
+  .users-also-move-their-label {
+    @apply flex items-start gap-2;
+  }
+
+  .users-input-2 {
+    @apply mt-0.5 size-4 accent-[#b98c3c];
+  }
+
+  .users-box-2 {
+    @apply space-y-2 text-sm;
+  }
+
+  .users-row-2 {
+    @apply flex justify-between border-b border-line py-2;
+  }
+
+  /* properties admin */
+  .admin-properties-grid {
+    @apply grid gap-4 md:grid-cols-2;
+  }
+
+  .admin-properties-row {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .admin-properties-link {
+    @apply font-bold hover:text-gold-600;
+  }
+
+  .admin-properties-bd-text {
+    @apply mt-2 text-sm;
+  }
+
+  .admin-properties-seller-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .admin-properties-note {
+    @apply mt-2 line-clamp-2 text-sm text-muted;
+  }
+
+  .admin-properties-row-2 {
+    @apply mt-4 flex gap-2;
+  }
+
+  .admin-properties-image {
+    @apply h-10 w-14 shrink-0 rounded-lg;
+  }
+
+  .admin-properties-link-2 {
+    @apply block max-w-56 truncate font-semibold hover:text-gold-600;
+  }
+
+  .admin-properties-btn {
+    @apply ml-2 font-semibold text-gold-700 underline dark:text-gold-300;
+  }
+
+  /* security */
+  .security-page-grid {
+    @apply mt-6 grid gap-6 lg:grid-cols-[1.3fr_1fr];
+  }
+
+  .security-page-list {
+    @apply max-h-64 overflow-y-auto scrollbar-thin;
+  }
+
+  .security-page-item {
+    @apply flex gap-3 border-b border-line px-5 py-3 last:border-0;
+  }
+
+  .security-page-text {
+    @apply text-sm font-semibold;
+  }
+
+  /* activity logs */
+  .activity-logs-card {
+    @apply mb-4 grid gap-3 p-4 sm:grid-cols-3;
+  }
+
+  .activity-logs-cell {
+    @apply text-xs font-semibold;
+  }
+
+  .activity-logs-cell-2 {
+    @apply max-w-64 truncate text-xs text-muted;
+  }
+
+  /* reports */
+  .reports-box {
+    @apply h-80 p-4;
+  }
+
+  .reports-row {
+    @apply flex h-80 items-center p-4;
+  }
+
+  .reports-list {
+    @apply flex-1 space-y-2 text-sm;
+  }
+
+  .reports-label {
+    @apply size-2.5 rounded-full;
+  }
+
+  /* ai monitoring */
+  .ai-monitoring-ai-agents-card {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-4 p-5;
+  }
+
+  .ai-monitoring-label {
+    @apply size-3 rounded-full;
+  }
+
+  .ai-monitoring-label-on {
+    @apply bg-emerald-500 shadow-[0_0_0_4px] shadow-emerald-500/20;
+  }
+
+  .ai-monitoring-label-off {
+    @apply bg-red-500;
+  }
+
+  .ai-monitoring-row {
+    @apply flex items-center justify-between;
+  }
+
+  .ai-monitoring-cpu-icon {
+    @apply size-5 text-gold-500;
+  }
+
+  .ai-monitoring-agent-text {
+    @apply mt-3 font-bold;
+  }
+
+  .ai-monitoring-runs-grid {
+    @apply mt-2 grid grid-cols-3 text-center text-xs;
+  }
+
+  .ai-monitoring-text {
+    @apply text-lg font-semibold;
+  }
+
+  .ai-monitoring-box {
+    @apply h-56 p-4;
+  }
+
+  .ai-monitoring-list {
+    @apply max-h-56 overflow-y-auto scrollbar-thin;
+  }
+
+  .ai-monitoring-agent-item {
+    @apply flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 text-sm last:border-0;
+  }
+
+  .ai-monitoring-ms-box {
+    @apply text-right text-xs text-muted;
+  }
+
+  /* system config */
+  .system-config-starter-listings-optional-grid {
+    @apply grid gap-6 lg:grid-cols-[1.4fr_1fr];
+  }
+
+  .system-config-row {
+    @apply flex items-center justify-between gap-4 border-b border-line px-5 py-4 last:border-0;
+  }
+
+  .system-config-grid {
+    @apply grid gap-4 p-5 sm:grid-cols-2;
+  }
+
+  .system-config-note {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  .system-config-starter-listings-already-text {
+    @apply mt-3 text-sm font-semibold text-teal-700 dark:text-teal-300;
+  }
+
+  .system-config-needs-at-least-text {
+    @apply mt-3 rounded-xl surface-2 p-3 text-xs;
+  }
+
+  .system-config-box {
+    @apply mt-3 space-y-2;
+  }
+
+  .system-config-storage-used-text {
+    @apply mt-3 text-sm;
+  }
+
+  /* export builder */
+  .export-builder-grid {
+    @apply grid gap-3 p-5 sm:grid-cols-3 lg:grid-cols-6;
+  }
+
+  .export-builder-matching-group {
+    @apply flex flex-wrap items-center gap-2 border-t border-line px-5 py-3;
+  }
+
+  .export-builder-matching-text {
+    @apply mr-auto text-sm;
+  }
+
+  .export-builder-scroll {
+    @apply max-h-64 overflow-auto border-t border-line scrollbar-thin;
+  }
+
+  .export-builder-table {
+    @apply w-full text-left text-xs;
+  }
+
+  .export-builder-box {
+    @apply sticky top-0 surface;
+  }
+
+  .export-builder-box-2 {
+    @apply px-3 py-2 font-bold whitespace-nowrap text-muted;
+  }
+
+  .export-builder-box-3 {
+    @apply border-t border-line;
+  }
+
+  .export-builder-box-4 {
+    @apply px-3 py-1.5 whitespace-nowrap;
+  }
+
+  .export-builder-showing-note {
+    @apply px-3 py-2 text-xs text-muted;
+  }
+}

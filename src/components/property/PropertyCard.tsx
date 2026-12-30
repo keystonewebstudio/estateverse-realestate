@@ -8,7 +8,9 @@ import { SmartImage } from '@/components/ui/SmartImage'
 import { Badge, StatusBadge } from '@/components/ui/misc'
 import { buttonVariants } from '@/components/ui/button'
 import { cn, formatNumber, priceLabel } from '@/lib/utils'
+import './PropertyCard.css'
 
+// save / unsave a property, guests are asked to sign in
 export function useSaveToggle() {
   const user = useCurrentUser()
   const toggle = useStore((s) => s.toggleSaved)
@@ -33,13 +35,14 @@ export function SaveButton({ property, className }: { property: Property; classN
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave(property) }}
       aria-label={saved ? 'Remove from saved' : 'Save property'}
       aria-pressed={saved}
-      className={cn('grid size-9 place-items-center rounded-full bg-white/90 text-navy-900 shadow-md backdrop-blur transition hover:scale-105', className)}
+      className={cn('save-button-btn', className)}
     >
-      <Heart className={cn('size-[17px] transition', saved && 'fill-red-500 text-red-500')} />
+      <Heart className={cn('save-button-heart-icon', saved && 'save-button-heart-icon-on')} />
     </motion.button>
   )
 }
 
+// add or remove from compare list
 export function CompareButton({ property, className }: { property: Property; className?: string }) {
   const inCompare = useStore((s) => s.compare.includes(property.id))
   const toggle = useStore((s) => s.toggleCompare)
@@ -53,7 +56,7 @@ export function CompareButton({ property, className }: { property: Property; cla
       }}
       aria-pressed={inCompare}
       aria-label={inCompare ? 'Remove from comparison' : 'Add to comparison'}
-      className={cn('grid size-9 place-items-center rounded-full shadow-md backdrop-blur transition hover:scale-105', inCompare ? 'bg-gold-400 text-navy-950' : 'bg-white/90 text-navy-900', className)}
+      className={cn('compare-button-btn', inCompare ? 'compare-button-btn-on' : 'compare-button-btn-off', className)}
     >
       <GitCompare className="size-[16px]" />
     </button>
@@ -68,49 +71,50 @@ export function PropertyCard({ property: p, layout = 'grid', match, index = 0, h
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.45, delay: Math.min(index, 8) * 0.04 }}
-      className={cn('group card overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]', list && 'sm:flex', highlight && 'ring-2 ring-gold-400')}
+      className={cn('group property-card', list && 'property-card-on', highlight && 'property-card-on-2')}
     >
-      <Link to={`/property/${p.id}`} className={cn('relative block', list ? 'aspect-[4/3] sm:aspect-auto sm:w-72 sm:shrink-0' : 'aspect-[4/3]')} aria-label={`View ${p.title}`}>
-        <SmartImage src={p.images[0]} alt={p.title} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-transparent to-transparent" />
-        <div className="absolute top-3 right-[92px] left-3 flex flex-wrap gap-1.5">
+      <Link to={`/property/${p.id}`} className={cn('property-card-link', list ? 'property-card-link-on' : 'property-card-link-off')} aria-label={`View ${p.title}`}>
+        <SmartImage src={p.images[0]} alt={p.title} className="property-card-image" />
+        <div className="property-card-overlay" />
+        <div className="property-card-overlay-2">
           <Badge tone={p.listingType === 'rent' ? 'teal' : 'gold'} className="bg-white/95 text-navy-900 dark:bg-white/95 dark:text-navy-900">{p.listingType === 'rent' ? 'For Rent' : 'For Sale'}</Badge>
           {p.status !== 'Active' && <StatusBadge status={p.status} />}
           {match !== undefined && <Badge tone="teal" className="bg-teal-600 text-white dark:bg-teal-600 dark:text-white">{match}% match</Badge>}
           {(() => { const h = p.priceHistory ?? []; return h.length > 1 && p.price < h[h.length - 2].price ? <Badge tone="green" className="bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white">Price reduced</Badge> : null })()}
         </div>
-        <div className="absolute top-3 right-3 flex gap-1.5">
+        <div className="property-card-overlay-3">
           <CompareButton property={p} />
           <SaveButton property={p} />
         </div>
-        <p className="absolute bottom-3 left-4 font-display text-[22px] font-semibold text-white drop-shadow">{priceLabel(p.price, p.listingType)}</p>
+        <p className="font-display property-card-text">{priceLabel(p.price, p.listingType)}</p>
       </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
-          <Link to={`/property/${p.id}`} className="line-clamp-2 font-sans text-[15px] leading-snug font-bold hover:text-gold-600 dark:hover:text-gold-300">{p.title}</Link>
-          <span className="shrink-0 text-[11px] font-bold tracking-wide text-muted uppercase">{p.category}</span>
+      <div className="property-card-stack">
+        <div className="property-card-row">
+          <Link to={`/property/${p.id}`} className="property-card-link-2">{p.title}</Link>
+          <span className="property-card-label">{p.category}</span>
         </div>
-        <p className="mt-1 flex items-center gap-1 text-[13px] text-muted"><MapPin className="size-3.5 shrink-0" /> <span className="truncate">{p.address}, {p.city}, {p.state} {p.zip}</span></p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[12.5px] font-semibold">
-          <span className="flex items-center gap-1.5 whitespace-nowrap"><BedDouble className="size-4 text-gold-500" /> {p.beds} {p.beds === 1 ? 'Bed' : 'Beds'}</span>
-          <span className="flex items-center gap-1.5 whitespace-nowrap"><Bath className="size-4 text-gold-500" /> {p.baths} Baths</span>
-          <span className="flex items-center gap-1.5 whitespace-nowrap"><Maximize className="size-4 text-gold-500" /> {formatNumber(p.sqft)} sq ft</span>
+        <p className="property-card-note"><MapPin className="property-card-map-pin-icon" /> <span className="truncate">{p.address}, {p.city}, {p.state} {p.zip}</span></p>
+        <div className="property-card-group">
+          <span className="property-card-label-2"><BedDouble className="property-card-bed-double-icon" /> {p.beds} {p.beds === 1 ? 'Bed' : 'Beds'}</span>
+          <span className="property-card-label-2"><Bath className="property-card-bed-double-icon" /> {p.baths} Baths</span>
+          <span className="property-card-label-2"><Maximize className="property-card-bed-double-icon" /> {formatNumber(p.sqft)} sq ft</span>
         </div>
-        {list && <p className="mt-3 line-clamp-2 text-sm text-muted">{p.description}</p>}
+        {list && <p className="property-card-note-2">{p.description}</p>}
         <Link to={`/property/${p.id}`} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-4 w-full', list && 'sm:mt-auto sm:w-auto sm:self-start')}>View Details</Link>
       </div>
     </motion.article>
   )
 }
 
+// placeholder card while loading
 export function PropertyCardSkeleton() {
   return (
-    <div className="card overflow-hidden">
-      <div className="skeleton aspect-[4/3] rounded-none" />
-      <div className="space-y-2.5 p-4">
-        <div className="skeleton h-4 w-3/4 rounded" />
-        <div className="skeleton h-3 w-1/2 rounded" />
-        <div className="skeleton h-8 w-full rounded" />
+    <div className="property-card-skeleton-card">
+      <div className="skeleton property-card-skeleton-box" />
+      <div className="property-card-skeleton-box-2">
+        <div className="skeleton property-card-skeleton-box-3" />
+        <div className="skeleton property-card-skeleton-box-4" />
+        <div className="skeleton property-card-skeleton-box-5" />
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
-// Royalty-free architectural photography served from Unsplash's CDN.
-// Every <SmartImage> falls back to a locally generated illustration if a URL can't load (e.g. offline demos).
+// free photos from unsplash
+// SmartImage shows a drawing if a photo cannot load
 const u = (id: string, w = 1400) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
 
 export const EXTERIORS = [
@@ -14,6 +14,9 @@ export const INTERIORS = [
   '1522708323590-d24dbb6b0267', '1560448204-e02f11c3d0e2', '1484154218962-a197022b5858', '1556911220-bff31c812dba',
   '1616594039964-ae9021a400a0', '1505693416388-ac5ce068fe85', '1552321554-5fefe8c9ef14', '1584622650111-993a426fbf0a',
 ].map((id) => u(id))
+
+const STOCK = new Set([...EXTERIORS, ...INTERIORS])
+export const isStockPhoto = (src: string) => STOCK.has(src)
 
 export const HERO_IMAGE = u('1613490493576-7fde63acd811', 2200)
 export const ABOUT_IMAGE = u('1600607687939-ce8a6c25118c', 1600)

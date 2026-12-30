@@ -1,0 +1,408 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .home-eyebrow {
+    @apply eyebrow mb-3;
+  }
+
+  /* section head */
+  .section-head-stack {
+    @apply mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end;
+  }
+
+  .section-head-heading {
+    @apply text-3xl leading-[1.1] font-semibold sm:text-[42px];
+  }
+
+  .section-head-note {
+    @apply mt-3 text-[15px] text-muted;
+  }
+
+  /* hero search */
+  .hero-search-box {
+    @apply w-full max-w-4xl rounded-[22px] border border-white/15 bg-white/10 p-2 shadow-2xl backdrop-blur-xl;
+  }
+
+  .hero-search-row {
+    @apply flex items-center justify-between px-2 pt-1 pb-2;
+  }
+
+  .hero-search-box-2 {
+    @apply inline-flex rounded-xl bg-navy-950/40 p-1;
+  }
+
+  .hero-search-btn {
+    @apply relative rounded-lg px-4 py-1.5 text-sm font-bold capitalize transition;
+  }
+
+  .hero-search-btn-on {
+    @apply text-navy-950;
+  }
+
+  .hero-search-btn-off {
+    @apply text-white/80 hover:text-white;
+  }
+
+  .hero-search-label {
+    @apply absolute inset-0 rounded-lg bg-gold-400;
+  }
+
+  .hero-search-try-ai-natural-link {
+    @apply hidden items-center gap-1.5 text-xs font-bold text-gold-200 hover:text-white sm:flex;
+  }
+
+  .hero-search-form {
+    @apply grid gap-2 rounded-2xl bg-white p-2 sm:grid-cols-[1.6fr_1fr_1fr_auto] dark:bg-navy-900;
+  }
+
+  .hero-search-label-2 {
+    @apply flex items-center gap-2 rounded-xl px-3;
+  }
+
+  .hero-search-map-pin-icon {
+    @apply size-4 shrink-0 text-gold-500;
+  }
+
+  /* home */
+  .home-ai-powered-brokerage-section {
+    @apply relative flex min-h-[100svh] items-center overflow-hidden bg-navy-950;
+  }
+
+  .home-overlay {
+    @apply absolute inset-0;
+  }
+
+  .home-image {
+    @apply h-full w-full;
+  }
+
+  .home-overlay-2 {
+    @apply absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/60 to-navy-950/20;
+  }
+
+  .home-overlay-3 {
+    @apply absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-navy-950/80 to-transparent;
+  }
+
+  .home-ai-powered-brokerage-container {
+    @apply relative mx-auto w-full max-w-7xl px-5 pt-32 pb-20 lg:px-8;
+  }
+
+  .home-ai-powered-brokerage-eyebrow {
+    @apply eyebrow mb-5 flex items-center gap-2 text-gold-300;
+  }
+
+  .home-label {
+    @apply h-px w-10 bg-gold-400;
+  }
+
+  .home-find-home-title {
+    @apply max-w-3xl text-[44px] leading-[1.02] font-medium text-white sm:text-6xl lg:text-[76px];
+  }
+
+  .home-fits-life-highlight {
+    @apply font-normal text-gold-300;
+  }
+
+  .home-estateverse-pairs-licensed-text {
+    @apply mt-6 max-w-xl text-[16px] leading-relaxed text-white/75 sm:text-lg;
+  }
+
+  .home-section {
+    @apply mx-auto max-w-7xl px-5 pt-24 lg:px-8;
+  }
+
+  .home-row {
+    @apply flex items-center gap-3;
+  }
+
+  .home-grid {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .home-listed-yet-card {
+    @apply card col-span-full p-10 text-center;
+  }
+
+  .home-listings-appear-here-note {
+    @apply mx-auto mt-2 max-w-lg text-sm text-muted;
+  }
+
+  .home-row-2 {
+    @apply mt-5 flex justify-center gap-2;
+  }
+
+  .home-section-2 {
+    @apply mx-auto max-w-7xl px-5 pt-28 lg:px-8;
+  }
+
+  .home-grid-2 {
+    @apply grid auto-rows-[200px] grid-cols-2 gap-4 lg:grid-cols-4;
+  }
+
+  .home-box-on {
+    @apply row-span-2;
+  }
+
+  .home-box-on-2 {
+    @apply lg:col-span-2;
+  }
+
+  .home-properties-link {
+    @apply relative block h-full overflow-hidden rounded-2xl;
+  }
+
+  .home-image-2 {
+    @apply h-full w-full transition duration-700 group-hover:scale-105;
+  }
+
+  .home-overlay-4 {
+    @apply absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent;
+  }
+
+  .home-properties-overlay {
+    @apply absolute bottom-4 left-4 text-white;
+  }
+
+  .home-text {
+    @apply text-2xl font-semibold;
+  }
+
+  .home-properties-text {
+    @apply text-sm text-white/75;
+  }
+
+  .home-badge {
+    @apply absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur transition group-hover:opacity-100;
+  }
+
+  .home-grid-3 {
+    @apply grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6;
+  }
+
+  .home-link {
+    @apply card flex flex-col items-center gap-3 p-6 text-center transition hover:-translate-y-1 hover:border-gold-300;
+  }
+
+  .home-icon-box {
+    @apply grid size-14 place-items-center rounded-2xl bg-gold-50 text-gold-600 transition group-hover:bg-gold-400 group-hover:text-navy-950 dark:bg-gold-500/10 dark:text-gold-300;
+  }
+
+  .home-label-2 {
+    @apply text-xs text-muted;
+  }
+
+  .home-how-estateverse-works-section {
+    @apply mt-28 bg-navy-950 py-24 text-white;
+  }
+
+  .home-how-estateverse-works-container {
+    @apply mx-auto max-w-7xl px-5 lg:px-8;
+  }
+
+  .home-how-estateverse-works-box {
+    @apply mb-14 max-w-2xl;
+  }
+
+  .home-how-estateverse-works-eyebrow {
+    @apply eyebrow mb-3 text-gold-300;
+  }
+
+  .home-from-first-search-heading {
+    @apply text-3xl leading-tight font-semibold sm:text-[42px];
+  }
+
+  .home-grid-4 {
+    @apply grid gap-px overflow-hidden rounded-2xl bg-white/10 md:grid-cols-4;
+  }
+
+  .home-box-2 {
+    @apply bg-navy-950 p-8;
+  }
+
+  .home-label-3 {
+    @apply text-5xl text-white/15;
+  }
+
+  .home-icon {
+    @apply mt-6 size-7 text-gold-400;
+  }
+
+  .home-subheading {
+    @apply mt-4 text-xl font-semibold;
+  }
+
+  .home-text-2 {
+    @apply mt-2 text-sm leading-relaxed text-white/60;
+  }
+
+  .home-grid-5 {
+    @apply grid gap-5 md:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .home-card {
+    @apply card p-6 transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
+  }
+
+  .home-icon-box-2 {
+    @apply grid size-11 place-items-center rounded-xl bg-navy-900 text-gold-300 dark:bg-white/5;
+  }
+
+  .home-subheading-2 {
+    @apply mt-5 font-sans text-[15px] font-bold tracking-normal;
+  }
+
+  .home-note {
+    @apply mt-1.5 text-sm leading-relaxed text-muted;
+  }
+
+  .home-ask-estateverse-assistant-grid {
+    @apply mt-6 grid gap-5 md:grid-cols-2;
+  }
+
+  .home-link-2 {
+    @apply card flex items-center gap-5 p-6 transition hover:border-gold-300;
+  }
+
+  .home-icon-box-3 {
+    @apply grid size-14 place-items-center rounded-2xl bg-teal-600 text-white;
+  }
+
+  .home-note-2 {
+    @apply text-sm text-muted;
+  }
+
+  .home-arrow-right-icon {
+    @apply size-5 text-muted transition group-hover:translate-x-1;
+  }
+
+  .home-icon-box-4 {
+    @apply grid size-14 place-items-center rounded-2xl bg-gold-400 text-navy-950;
+  }
+
+  .home-grid-6 {
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .home-link-3 {
+    @apply card block p-6 text-center transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)];
+  }
+
+  .home-avatar {
+    @apply mx-auto ring-4 ring-gold-100 dark:ring-gold-500/20;
+  }
+
+  .home-text-3 {
+    @apply mt-4 font-bold;
+  }
+
+  .home-note-3 {
+    @apply mt-1 flex items-center justify-center gap-1 text-xs text-muted;
+  }
+
+  .home-row-3 {
+    @apply mt-4 flex justify-center gap-4 border-t border-line pt-4 text-sm;
+  }
+
+  .home-license-label {
+    @apply flex items-center gap-1 font-bold;
+  }
+
+  .home-star-icon {
+    @apply size-4 fill-gold-400 text-gold-400;
+  }
+
+  .home-why-choose-estateverse-section {
+    @apply mx-auto mt-28 max-w-7xl px-5 lg:px-8;
+  }
+
+  .home-why-choose-estateverse-grid {
+    @apply grid gap-10 overflow-hidden rounded-[28px] bg-gold-50 p-8 sm:p-12 lg:grid-cols-2 dark:bg-navy-900;
+  }
+
+  .home-brokerage-built-around-heading {
+    @apply text-3xl leading-tight font-semibold sm:text-4xl;
+  }
+
+  .home-list {
+    @apply mt-8 space-y-5;
+  }
+
+  .home-item {
+    @apply flex gap-4;
+  }
+
+  .home-badge-2 {
+    @apply mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-navy-900 text-[11px] font-bold text-gold-300;
+  }
+
+  .home-live-figures-from-grid {
+    @apply grid grid-cols-2 gap-4;
+  }
+
+  .home-card-2 {
+    @apply card flex flex-col justify-end p-6;
+  }
+
+  .home-text-4 {
+    @apply text-4xl font-semibold text-navy-900 dark:text-gold-300;
+  }
+
+  .home-note-4 {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  .home-live-figures-from-note {
+    @apply col-span-2 text-[11px] text-muted;
+  }
+
+  .home-card-3 {
+    @apply card p-7;
+  }
+
+  .home-label-4 {
+    @apply text-4xl text-gold-400;
+  }
+
+  .home-text-5 {
+    @apply mt-3 font-bold;
+  }
+
+  .home-get-new-listings-box {
+    @apply relative overflow-hidden rounded-[28px] bg-navy-900 px-8 py-14 text-white sm:px-14;
+  }
+
+  .home-overlay-5 {
+    @apply absolute -top-20 -right-20 size-80 rounded-full border border-gold-400/20;
+  }
+
+  .home-overlay-6 {
+    @apply absolute -top-8 -right-8 size-56 rounded-full border border-gold-400/20;
+  }
+
+  .home-get-new-listings-grid {
+    @apply relative grid items-center gap-8 lg:grid-cols-2;
+  }
+
+  .home-get-new-listings-heading {
+    @apply text-3xl font-semibold sm:text-4xl;
+  }
+
+  .home-curated-listings-mortgage-text {
+    @apply mt-3 text-white/65;
+  }
+
+  /* newsletter form */
+  .newsletter-form-youre-subscribed-demo-box {
+    @apply rounded-2xl bg-white/10 p-6;
+  }
+
+  .newsletter-form-preferences-saved-text {
+    @apply text-sm text-white/70;
+  }
+
+  .newsletter-form {
+    @apply flex flex-col gap-2 sm:flex-row;
+  }
+}

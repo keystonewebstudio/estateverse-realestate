@@ -14,7 +14,7 @@ export const formatCompactUSD = (n: number) =>
 export const formatNumber = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n))
 export const formatSqft = (n: number) => `${formatNumber(n)} sq ft`
 
-/** MM/DD/YYYY from ISO date or datetime */
+// MM/DD/YYYY from ISO date or datetime
 export function formatDate(iso: string) {
   if (!iso) return '—'
   const d = iso.length === 10 ? new Date(iso + 'T12:00:00') : new Date(iso)
@@ -24,7 +24,7 @@ export function formatDate(iso: string) {
   return `${mm}/${dd}/${d.getFullYear()}`
 }
 
-/** 12-hour time from "HH:mm" or ISO datetime */
+// 12-hour time from "HH:mm" or ISO datetime
 export function formatTime(value: string) {
   let h: number, m: number
   if (/^\d{2}:\d{2}$/.test(value)) {
@@ -75,6 +75,8 @@ export function formatPhone(raw: string) {
   if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
 }
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 export const priceLabel = (price: number, type: 'sale' | 'rent') => (type === 'rent' ? `${formatUSD(price)}/mo` : formatUSD(price))
 

@@ -1,6 +1,5 @@
-"""Browser test of agent assignment, access isolation, rentals, open houses and notifications, through the real UI.
-Run `npm run build && npm run preview` first, then: python tests/e2e-access.py
-After each step the saved data (localStorage) is checked too, so a green tick means the UI, the store and the data agree.
+"""Browser test: agent access, rentals, open houses, notifications.
+Run: npm run build && npm run preview, then python tests/e2e-access.py
 """
 import json, os, re, sys
 from datetime import date, timedelta

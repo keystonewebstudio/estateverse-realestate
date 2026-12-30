@@ -4,13 +4,13 @@ export interface User {
   id: string
   name: string
   email: string
-  /** PBKDF2-SHA-256 hash (hex). Plaintext passwords are never stored. */
+  // password hash, never plain text
   passwordHash: string
   passwordSalt: string
   role: Role
-  /** Agent/Broker accounts: managing broker (team lead) */
+  // agent/Broker accounts: managing broker (team lead)
   isBroker?: boolean
-  /** Agent accounts: id of the broker whose team they belong to */
+  // agent accounts: id of the broker whose team they belong to
   brokerId?: string
   phone: string
   city: string
@@ -23,16 +23,16 @@ export interface User {
   rating?: number
   dealsClosed?: number
   specialties?: string[]
-  /** Agent accounts: state that issued the real-estate license */
+  // agent accounts: state that issued the real-estate license
   licenseState?: string
-  /** Agent accounts: % of the purchase price stated in buyer agreements (negotiable) */
+  // agent fee % in buyer agreements
   buyerFeePct?: number
-  /** Agent accounts need admin license verification before they can work. Missing = approved (legacy). */
+  // agents wait for admin approval
   approval?: 'pending' | 'approved' | 'rejected'
   approvalNote?: string
-  /** Managing brokers: may this broker also work on team members' records? Granted per broker by an administrator; off by default. */
+  // broker can also work on team records
   teamAccess?: boolean
-  /** Seller accounts: agent the administrator assigned to this seller. New listings go to this agent automatically. */
+  // agent set for this seller
   assignedAgentId?: string
   active: boolean
   verified: boolean
@@ -70,11 +70,11 @@ export interface Property {
   availableFrom: string
   status: ListingStatus
   sellerId: string
-  /** Agent assigned by the administrator. Empty string = not assigned yet (no agent has access). */
+  // empty = no agent yet
   agentId: string
-  /** Agent the seller asked for. It is only a request: it grants no access until the administrator assigns someone. */
+  // agent the seller asked for
   preferredAgentId?: string
-  /** Rental-only terms (listingType 'rent'). */
+  // rental-only terms (listingType 'rent')
   rental?: RentalTerms
   featured?: boolean
   createdAt: string
@@ -82,13 +82,13 @@ export interface Property {
   priceHistory?: { price: number; at: string }[]
   rejectionReason?: string
   submittedAt?: string
-  /** Federal lead-based paint disclosure (required for homes built before 1978). */
+  // lead paint form for homes before 1978
   leadPaint?: LeadPaintDisclosure
 }
 
 export interface RentalTerms { deposit: number; leaseMonths: number; petsAllowed: boolean; furnished: boolean; utilitiesIncluded: boolean }
 
-/** One entry per change of a property's agent (assign, reassign, unassign). Never edited or deleted. */
+// agent changes for this property
 export interface AgentAssignment {
   id: string
   propertyId: string
@@ -176,13 +176,13 @@ export interface OfferTerms {
   inspectionContingency: boolean
   appraisalContingency: boolean
   financingContingency: boolean
-  /** days after acceptance to complete inspection / remove contingencies */
+  // days for inspection
   contingencyDays: number
   closingDate: string
   leadPaintAcknowledged?: boolean
 }
 
-/** Written buyer agreement required before touring (NAR settlement practice, Aug 17 2024). */
+// signed before touring
 export interface BuyerAgreement {
   id: string
   buyerId: string
@@ -197,7 +197,7 @@ export interface BuyerAgreement {
 
 export type DealStepKey = 'earnest' | 'inspection' | 'appraisal' | 'loan' | 'title' | 'walkthrough' | 'closing'
 export interface DealStep { key: DealStepKey; label: string; dueDate: string; status: 'Pending' | 'Done' | 'Failed'; doneAt?: string; by?: string; note?: string; contingency?: boolean }
-/** Purchase transaction from accepted offer to closing (escrow period). */
+// deal from accepted offer to closing
 export interface Deal {
   id: string
   offerId: string
@@ -251,7 +251,7 @@ export interface Notification {
   link?: string
   read: boolean
   at: string
-  /** Event name from config/notifications.ts, the record it is about, and the property (if any). */
+  // event name, record id and property
   event?: string
   ref?: string
   propertyId?: string
@@ -308,7 +308,7 @@ export interface SystemConfig {
 
 export interface ChatMessage { id: string; role: 'user' | 'assistant'; text: string; at: string; propertyIds?: string[]; links?: { label: string; to: string }[]; agent?: string }
 
-/* ---------------- Rentals ---------------- */
+// rentals
 export type LeaseStatus = 'Active' | 'Upcoming' | 'Ended' | 'Terminated'
 export interface Lease {
   id: string
@@ -360,7 +360,7 @@ export interface RentalApplication {
   leaseId?: string
 }
 
-/* ---------------- Open houses ---------------- */
+// open houses
 export interface OpenHouse {
   id: string
   propertyId: string
@@ -370,17 +370,17 @@ export interface OpenHouse {
   end: string
   capacity: number
   attendees: string[]
-  /** Registered buyers the host marked as present (on or after the event date). */
+  // buyers who came
   attended?: string[]
   notes: string
   cancelled: boolean
   createdAt: string
 }
 
-/* ---------------- Messages ---------------- */
+// messages
 export interface Message { id: string; threadId: string; fromId: string; text: string; at: string; readBy: string[] }
 export interface Thread { id: string; propertyId?: string; participantIds: string[]; subject: string; createdAt: string; updatedAt: string }
 
-/* ---------------- Search ---------------- */
+// search
 export interface SavedSearch { id: string; userId: string; name: string; params: Record<string, string>; createdAt: string; alerts: boolean }
 export interface SearchHistoryEntry { id: string; userId: string; query: string; kind: 'marketplace' | 'ai'; resultCount: number; at: string }

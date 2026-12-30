@@ -1,7 +1,4 @@
-/**
- * Read-side authorisation. Pages read data through `scopedData` / `useScoped`, so a user is only ever handed the records
- * they may see. Write-side authorisation lives in the store actions; both use the same rules from permissions.ts.
- */
+// returns only the records a user is allowed to see
 import type {
   Appointment, BuyerAgreement, Deal, DocRecord, FollowUp, Inquiry, Lead, Lease, MaintenanceRequest, Message, Offer, OpenHouse, Property, RentalApplication,
   RentPayment, Thread, User,
@@ -22,7 +19,7 @@ export const docCtx = (db: Pick<Db, 'properties' | 'offers' | 'appointments' | '
   leaseTenantPropertyIds: db.leases.filter((l) => l.tenantId === user?.id && (l.status === 'Active' || l.status === 'Upcoming')).map((l) => l.propertyId),
 })
 
-/** Everything `user` is allowed to read. */
+// everything this user can read
 export function scopedData(db: Db, user: User | null): Scoped {
   const byId = new Map(db.properties.map((p) => [p.id, p]))
   const u = db.users
@@ -45,7 +42,7 @@ export function scopedData(db: Db, user: User | null): Scoped {
     rentPayments: db.rentPayments.filter((p) => leaseIds.has(p.leaseId)),
     maintenance: db.maintenance.filter((m) => !!user && (m.tenantId === user.id || canManageRental(u, user, m, byId.get(m.propertyId)))),
     applications: db.applications.filter((a) => !!user && (a.applicantId === user.id || canManageRental(u, user, a, byId.get(a.propertyId)))),
-    // attendee identities are private: only the listing team gets them; everyone else gets the head count and their own registration
+    // hide who registered, except for the listing team
     openHouses: db.openHouses.filter((o) => { const p = byId.get(o.propertyId); return !!p && canViewProperty(u, user, p) })
       .map((o) => (manages(o.propertyId) ? o : { ...o, attended: undefined, attendees: o.attendees.map((id, i) => (id === user?.id ? id : `hidden_${i}`)) })),
     agreements: db.agreements.filter((a) => !!user && (user.role === 'admin' || a.buyerId === user.id || a.agentId === user.id)),
@@ -53,7 +50,7 @@ export function scopedData(db: Db, user: User | null): Scoped {
   }
 }
 
-/** Buyers this user already has a business relationship with (and may therefore look up, book for or message). */
+// buyers this user already works with
 export function clientBuyerIds(db: Db, user: User | null): Set<string> {
   const out = new Set<string>()
   if (!user || user.role === 'buyer') return out
@@ -72,7 +69,7 @@ export function clientBuyerIds(db: Db, user: User | null): Set<string> {
   return out
 }
 
-/** Sellers whose contact details this user may see: the owners of the properties assigned to them. */
+// sellers of the properties assigned to this user
 export function clientSellerIds(db: Db, user: User | null): Set<string> {
   if (!user) return new Set()
   if (user.role === 'admin') return new Set(db.users.filter((x) => x.role === 'seller').map((x) => x.id))
@@ -80,7 +77,7 @@ export function clientSellerIds(db: Db, user: User | null): Set<string> {
   return new Set(db.properties.filter((p) => canManageProperty(db.users, user, p)).map((p) => p.sellerId))
 }
 
-/** Who may write to whom. Stops the message box from being a directory of every user on the platform. */
+// who can message whom
 export function canMessage(db: Db, from: User, to: User): boolean {
   if (from.id === to.id || !to.active) return false
   if (from.role === 'admin' || to.role === 'admin') return true
@@ -88,11 +85,11 @@ export function canMessage(db: Db, from: User, to: User): boolean {
   if (to.role === 'agent') return isWorkingAgent(to)
   if (from.role === 'agent') return to.role === 'seller' ? clientSellerIds(db, from).has(to.id) : clientBuyerIds(db, from).has(to.id)
   if (from.role === 'seller') return to.role === 'buyer' && clientBuyerIds(db, from).has(to.id)
-  // tenant → their landlord (an active application or lease)
+  // tenant to landlord
   return to.role === 'seller' && (db.leases.some((l) => l.tenantId === from.id && l.landlordId === to.id) || db.applications.some((a) => a.applicantId === from.id && a.landlordId === to.id))
 }
 
-/** A seller's identity is private: shown to admins, the seller, the assigned agent, and a buyer/tenant who has a contract with them. */
+// who can see the seller name
 export function canSeeSeller(db: Db, user: User | null, p: Property) {
   if (!user) return false
   return canManageProperty(db.users, user, p) || db.deals.some((d) => d.propertyId === p.id && d.buyerId === user.id && d.status !== 'Cancelled') || db.leases.some((l) => l.propertyId === p.id && l.tenantId === user.id)

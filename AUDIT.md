@@ -210,6 +210,27 @@ Silent on purpose: Sign-in, sign-out, profile and password changes; Buyer or sel
 | Check | Result |
 |---|---|
 | Type check and production build | 0 errors |
-| `npm test` | 78 / 78 |
+| `npm test` | 88 / 88 |
 | `npm run test:e2e` (full sale from an empty install) | 81 / 81, 0 console errors |
 | `npm run test:e2e:access` (assignment, isolation, rentals, open houses, notifications, removals) | 92 / 92, 0 console errors |
+
+## Final fixes (30 December 2026)
+| Problem | Now |
+|---|---|
+| Large valuation price did not fit its card | Price has a full-width card |
+| Filled OTP box could not be retyped | Typing replaces the digit |
+| Assistant showed normal houses for "open houses this weekend" | Lists open houses for that date and city |
+| Saved homes vanished from Recommended | They stay, with a "Saved" label |
+| Own photo was added after the sample photos | Own photos replace the sample ones |
+| Agent with no leads still got recommendations | Shows "No open leads" |
+| Header was cut off on phones | Fits from 320px |
+| Follow-ups stayed open after a lead closed | They are marked done |
+| Views went up on every refresh | One view per visitor per browser session; owner and agent are not counted |
+| Very large photo when comparing one home | Photo has a maximum size |
+| Text cut off in My Rental | Text wraps |
+| Image Analysis had no exterior type | "Exterior" added |
+| Empty site showed zeros everywhere | Zeros hidden; admin has a shortcut to the 18 sample listings |
+| Open houses were not public | New page `/open-houses`, sign in to register |
+| Grid/list/map button lost its highlight | Highlight stays |
+| Some dashboard pages were wider than a phone screen | All pages fit at 375px |
+| Rent for a new month appeared only after 12 noon on the 1st | Appears from the start of the day |

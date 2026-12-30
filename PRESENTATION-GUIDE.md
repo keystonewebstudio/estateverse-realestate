@@ -168,7 +168,7 @@ A: 1978 se pehle bane gharon mein lead-based paint ho sakta hai; federal law sel
 A: Illustrative formula hai, appraisal nahi. Asli appraisal licensed appraiser comparable sales se karta hai.
 
 **Q: Testing?**
-A: 78 unit/workflow tests (Vitest) aur 173 browser checks (Playwright, do scripts) jo khaali app se poora sequence chalate hain: sab pass, 0 console errors.
+A: 88 unit/workflow tests (Vitest) aur 173 browser checks (Playwright, do scripts) jo khaali app se poora sequence chalate hain: sab pass, 0 console errors.
 
 **Q: Agar agent URL mein doosri property ka ID likh de?**
 A: Rule sirf button chhupane tak nahi, store ke andar bhi check hota hai, is liye page aur action dono block hote hain. Lekin server na hone ki wajah se developer tools se localStorage dekha ja sakta hai; production mein yeh check server par hona chahiye.

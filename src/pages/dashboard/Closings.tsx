@@ -14,8 +14,9 @@ import { AgreementPanel } from '@/components/property/ActionDialogs'
 import { canRunDeal, isWorkingAgent } from '@/lib/permissions'
 import { cn, formatDate, formatDateTime, formatUSD, isoDate } from '@/lib/utils'
 import type { Deal, DealStepKey } from '@/types'
+import './Closings.css'
 
-/* =================== CLOSINGS (escrow tracker) =================== */
+// closings (escrow tracker)
 export function Closings() {
   const user = useCurrentUser()!
   const { deals } = useScoped()
@@ -56,39 +57,39 @@ export function Closings() {
             return (
               <motion.div key={d.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
                 <Card className="overflow-hidden">
-                  <div className="flex flex-col gap-4 p-5 md:flex-row">
-                    <SmartImage src={p?.images[0]} alt={p?.title ?? 'Property'} className="h-28 w-full shrink-0 rounded-xl md:w-44" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="closings-buyer-stack">
+                    <SmartImage src={p?.images[0]} alt={p?.title ?? 'Property'} className="closings-image" />
+                    <div className="closings-box">
+                      <div className="closings-group">
                         <div>
-                          <Link to={`/property/${d.propertyId}`} className="text-lg font-bold hover:text-gold-600">{p?.title ?? 'Property'}</Link>
-                          <p className="text-xs text-muted">{p ? `${p.address}, ${p.city}, ${p.state} ${p.zip}` : ''}</p>
+                          <Link to={`/property/${d.propertyId}`} className="closings-link">{p?.title ?? 'Property'}</Link>
+                          <p className="closings-note">{p ? `${p.address}, ${p.city}, ${p.state} ${p.zip}` : ''}</p>
                         </div>
                         <StatusBadge status={d.status} />
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Contract price</p><p className="font-display text-xl font-semibold">{formatUSD(d.price)}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Earnest money</p><p className="font-semibold">{formatUSD(d.terms.earnestMoney)}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Financing</p><p className="font-semibold">{d.terms.financing}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Target closing</p><p className="font-semibold">{formatDate(d.terms.closingDate)}</p></div>
+                      <div className="closings-contract-price-grid">
+                        <div><p className="closings-note-2">Contract price</p><p className="font-display closings-text">{formatUSD(d.price)}</p></div>
+                        <div><p className="closings-note-2">Earnest money</p><p className="font-semibold">{formatUSD(d.terms.earnestMoney)}</p></div>
+                        <div><p className="closings-note-2">Financing</p><p className="font-semibold">{d.terms.financing}</p></div>
+                        <div><p className="closings-note-2">Target closing</p><p className="font-semibold">{formatDate(d.terms.closingDate)}</p></div>
                       </div>
-                      <p className="mt-2 text-xs text-muted">Buyer {buyer?.name} · Seller {seller?.name} · Listing agent {agent?.name} · Accepted {formatDate(d.acceptedAt)}</p>
-                      <p className="mt-1 text-xs text-muted">{describeTerms(d.terms)}</p>
-                      <div className="mt-3 flex items-center gap-3"><Progress value={(doneCount / d.steps.length) * 100} tone="teal" /><span className="text-xs font-bold whitespace-nowrap">{doneCount}/{d.steps.length} steps</span></div>
+                      <p className="closings-buyer-note">Buyer {buyer?.name} · Seller {seller?.name} · Listing agent {agent?.name} · Accepted {formatDate(d.acceptedAt)}</p>
+                      <p className="closings-note-3">{describeTerms(d.terms)}</p>
+                      <div className="closings-row"><Progress value={(doneCount / d.steps.length) * 100} tone="teal" /><span className="closings-steps-label">{doneCount}/{d.steps.length} steps</span></div>
                     </div>
                   </div>
-                  <ol className="border-t border-line">
+                  <ol className="closings-list">
                     {d.steps.map((st) => {
                       const overdue = st.status === 'Pending' && st.dueDate < today && d.status === 'Under Contract'
                       return (
-                        <li key={st.key} className={cn('flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-0', next?.key === st.key && d.status === 'Under Contract' && 'bg-gold-50/60 dark:bg-gold-500/5')}>
-                          {st.status === 'Done' ? <CheckCircle2 className="size-5 text-teal-600" /> : st.status === 'Failed' ? <XCircle className="size-5 text-red-600" /> : <Circle className="size-5 text-muted/50" />}
-                          <div className="min-w-0 flex-1">
-                            <p className={cn('text-sm font-semibold', st.status === 'Done' && 'text-muted line-through decoration-teal-600/40')}>{st.label} {st.contingency && <Badge tone="amber" className="ml-1">Contingency</Badge>}</p>
-                            <p className="text-xs text-muted">{st.status === 'Pending' ? `Due ${formatDate(st.dueDate)}` : `${st.status} by ${st.by} · ${formatDateTime(st.doneAt!)}`}{st.note ? ` · "${st.note}"` : ''} {overdue && <span className="font-bold text-red-600">· overdue</span>}</p>
+                        <li key={st.key} className={cn('closings-item', next?.key === st.key && d.status === 'Under Contract' && 'closings-item-on')}>
+                          {st.status === 'Done' ? <CheckCircle2 className="closings-check-circle2-icon" /> : st.status === 'Failed' ? <XCircle className="closings-x-circle-icon" /> : <Circle className="size-5 text-muted/50" />}
+                          <div className="closings-box">
+                            <p className={cn('closings-text-2', st.status === 'Done' && 'closings-text-2-on')}>{st.label} {st.contingency && <Badge tone="amber" className="ml-1">Contingency</Badge>}</p>
+                            <p className="closings-note">{st.status === 'Pending' ? `Due ${formatDate(st.dueDate)}` : `${st.status} by ${st.by} · ${formatDateTime(st.doneAt!)}`}{st.note ? ` · "${st.note}"` : ''} {overdue && <span className="closings-overdue-label">· overdue</span>}</p>
                           </div>
                           {next?.key === st.key && d.status === 'Under Contract' && (
-                            <div className="flex gap-2">
+                            <div className="closings-row-2">
                               {canInvoke && st.contingency && <Button size="sm" variant="ghost" className="text-red-600" onClick={() => { setDlg({ deal: d, mode: 'fail', key: st.key, label: st.label }); setNote('') }}><AlertTriangle /> Contingency failed</Button>}
                               {canRun && <Button size="sm" variant="teal" onClick={() => { setDlg({ deal: d, mode: 'done', key: st.key, label: st.label }); setNote('') }}>{st.key === 'closing' ? <><KeyRound /> Close deal</> : <><CheckCircle2 /> Mark done</>}</Button>}
                             </div>
@@ -97,10 +98,10 @@ export function Closings() {
                       )
                     })}
                   </ol>
-                  {d.status === 'Cancelled' && <p className="border-t border-line bg-red-50 px-5 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">Cancelled: {d.cancelReason} {d.earnestRefunded ? '· Earnest money refunded to the buyer.' : ''}</p>}
-                  {d.status === 'Closed' && <p className="border-t border-line bg-emerald-50 px-5 py-3 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">Closed on {formatDate(d.closedAt!)}. Ownership transferred and the listing is marked Sold.</p>}
+                  {d.status === 'Cancelled' && <p className="closings-cancelled-text">Cancelled: {d.cancelReason} {d.earnestRefunded ? '· Earnest money refunded to the buyer.' : ''}</p>}
+                  {d.status === 'Closed' && <p className="closings-closed-text">Closed on {formatDate(d.closedAt!)}. Ownership transferred and the listing is marked Sold.</p>}
                   {d.status === 'Under Contract' && (
-                    <div className="flex justify-end border-t border-line surface-2 px-5 py-2.5"><Button size="sm" variant="ghost" className="text-red-600" onClick={() => { setDlg({ deal: d, mode: 'cancel' }); setNote('') }}>Cancel deal</Button></div>
+                    <div className="closings-row-3"><Button size="sm" variant="ghost" className="text-red-600" onClick={() => { setDlg({ deal: d, mode: 'cancel' }); setNote('') }}>Cancel deal</Button></div>
                   )}
                 </Card>
               </motion.div>
@@ -114,13 +115,13 @@ export function Closings() {
         <Field label={dlg?.mode === 'done' ? 'Note (optional)' : 'What happened? (required)'}>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={dlg?.mode === 'done' ? 'e.g. Wire received by First American Title' : dlg?.mode === 'fail' ? 'e.g. Appraisal came in $40,000 below contract price' : 'e.g. Buyer and seller mutually agreed to cancel'} />
         </Field>
-        {dlg?.mode === 'done' && dlg.key === 'closing' && <p className="mt-3 text-xs text-muted">Closing marks the property Sold, closes the buyer's CRM lead at the contract price and adds the deal to the agent's record.</p>}
+        {dlg?.mode === 'done' && dlg.key === 'closing' && <p className="closings-closing-marks-property-note">Closing marks the property Sold, closes the buyer's CRM lead at the contract price and adds the deal to the agent's record.</p>}
       </Dialog>
     </div>
   )
 }
 
-/* =================== BUYER AGREEMENTS =================== */
+// buyer agreements
 export function Agreements() {
   const user = useCurrentUser()!
   const agreements = useStore((s) => s.agreements)
@@ -135,11 +136,11 @@ export function Agreements() {
     <div>
       <PageHeader eyebrow="Representation" title="Buyer Agreements" description="Since August 17, 2024, US agents who use an MLS must sign a written agreement with a buyer before touring a home. It states the agent's services and compensation. EstateVerse asks for it automatically before the first viewing or offer on a for-sale home." />
       {user.role === 'buyer' && (
-        <Card className="mb-6 p-5">
-          <p className="mb-3 font-bold">Sign an agreement with an agent</p>
-          {agents.length === 0 ? <p className="text-sm text-muted">No verified agents yet.</p> : (
+        <Card className="agreements-sign-agreement-agent-card">
+          <p className="agreements-sign-agreement-agent-text">Sign an agreement with an agent</p>
+          {agents.length === 0 ? <p className="agreements-verified-agents-yet-note">No verified agents yet.</p> : (
             <>
-              <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="mb-3 h-10 w-full max-w-md rounded-xl border border-line surface px-3 text-sm" aria-label="Agent">
+              <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="agreements-agent-box" aria-label="Agent">
                 <option value="">Choose an agent…</option>
                 {agents.map((a) => <option key={a.id} value={a.id}>{a.name} · {a.city}, {a.state} · {a.buyerFeePct ?? 2.5}%</option>)}
               </select>
@@ -156,11 +157,11 @@ export function Agreements() {
               const agent = users.find((u) => u.id === a.agentId)
               const st = status(a)
               return (
-                <li key={a.id} className="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4 last:border-0">
+                <li key={a.id} className="agreements-purchase-price-signed-item">
                   <Avatar name={(user.role === 'buyer' ? agent?.name : buyer?.name) ?? '?'} size={40} />
-                  <div className="min-w-0 flex-1">
+                  <div className="closings-box">
                     <p className="font-bold">{buyer?.name} ↔ {agent?.name}</p>
-                    <p className="text-xs text-muted">{a.kind} · {a.feePct}% of purchase price · signed "{a.signedName}" on {formatDateTime(a.signedAt)} · expires {formatDate(a.expiresAt)}</p>
+                    <p className="closings-note">{a.kind} · {a.feePct}% of purchase price · signed "{a.signedName}" on {formatDateTime(a.signedAt)} · expires {formatDate(a.expiresAt)}</p>
                   </div>
                   <Badge tone={st === 'Active' ? 'green' : 'neutral'}>{st}</Badge>
                   {st === 'Active' && (user.role === 'admin' || user.id === a.buyerId || user.id === a.agentId) && <Button size="sm" variant="ghost" onClick={() => { const r = end(a.id); if (r.ok) toast.success(r.message); else toast.error(r.error) }}>End</Button>}

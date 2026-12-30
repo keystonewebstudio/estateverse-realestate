@@ -4,31 +4,30 @@ import { formatUSD } from '@/lib/utils'
 export interface Preferences { budget: number; city: string; category: string; beds: number; baths: number; amenities: string[]; listingType: 'sale' | 'rent' }
 export interface Recommendation { property: Property; match: number; reasons: string[]; matched: string[] }
 
-/** Deterministic content-based ranking (weighted feature similarity + saved-property affinity). */
+// score homes against the preferences, saved homes add a little
 export function recommend(props: Property[], pref: Preferences, savedIds: string[] = []): Recommendation[] {
   const saved = props.filter((p) => savedIds.includes(p.id))
-  const savedCats = new Set(saved.map((p) => p.category))
-  const savedCities = new Set(saved.map((p) => p.city))
   return props
-    .filter((p) => p.listingType === pref.listingType && !savedIds.includes(p.id))
+    .filter((p) => p.listingType === pref.listingType)
     .map((p) => {
+      const others = saved.filter((x) => x.id !== p.id)
       const reasons: string[] = []
       const matched: string[] = []
       let s = 0
-      // Budget (30)
+      // budget (30)
       if (p.price <= pref.budget) { s += 30 - Math.min(10, ((pref.budget - p.price) / pref.budget) * 20); reasons.push(`${formatUSD(p.price)} fits your ${formatUSD(pref.budget)} budget`); matched.push('Budget') }
       else if (p.price <= pref.budget * 1.1) { s += 14; reasons.push('Within 10% of budget — room to negotiate') }
-      // Location (25)
+      // location (25)
       if (pref.city === 'Any' || p.city === pref.city) { s += 25; matched.push('Location'); if (pref.city !== 'Any') reasons.push(`In your preferred city, ${p.city}`) }
-      else if (savedCities.has(p.city)) { s += 10; reasons.push(`In ${p.city}, where you've saved homes`) }
-      // Type (12)
+      else if (others.some((x) => x.city === p.city)) { s += 10; reasons.push(`In ${p.city}, where you've saved homes`) }
+      // type (12)
       if (pref.category === 'Any' || p.category === pref.category) { s += 12; matched.push('Type') }
-      else if (savedCats.has(p.category)) { s += 6; reasons.push(`Similar to ${p.category.toLowerCase()}s you saved`) }
-      // Beds/Baths (15)
+      else if (others.some((x) => x.category === p.category)) { s += 6; reasons.push(`Similar to ${p.category.toLowerCase()}s you saved`) }
+      // beds/Baths (15)
       if (p.beds >= pref.beds) { s += 9; matched.push('Bedrooms'); if (p.beds > pref.beds) reasons.push(`Extra bedroom (${p.beds})`) }
       else if (p.beds === pref.beds - 1) s += 4
       if (p.baths >= pref.baths) { s += 6; matched.push('Bathrooms') }
-      // Amenities (18)
+      // amenities (18)
       const hits = pref.amenities.filter((a) => p.amenities.includes(a) || (a === 'Garage' && p.garage > 0))
       if (pref.amenities.length) {
         s += (hits.length / pref.amenities.length) * 18
@@ -39,7 +38,7 @@ export function recommend(props: Property[], pref: Preferences, savedIds: string
     .sort((a, b) => b.match - a.match)
 }
 
-/** Lead qualification — transparent rule-based scoring (demo). */
+// lead score, rule based
 export interface LeadFactors { budget: number; timeline: Lead['timeline']; preApproved: boolean; source: Lead['source']; intent: Lead['intent']; engagement: number; hasPhone: boolean }
 export function scoreLead(f: LeadFactors) {
   const factors: { label: string; points: number; max: number }[] = []

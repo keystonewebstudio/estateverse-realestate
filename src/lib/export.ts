@@ -1,4 +1,4 @@
-/** Browser-side export helpers: RFC-4180 CSV and a minimal, valid PDF 1.4 writer (no external dependency). */
+// csv and pdf download
 
 export function toCSV(headers: string[], rows: (string | number)[][]) {
   const esc = (v: string | number) => {
@@ -19,13 +19,10 @@ export function download(filename: string, content: BlobPart, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** Escape text for a PDF literal string and drop characters outside WinAnsi. */
+// escape text for pdf
 const pdfText = (s: string) => s.replace(/[^\x20-\x7E]/g, (c) => ({ '–': '-', '—': '-', '→': '->', '·': '-', '’': "'", '“': '"', '”': '"' })[c] ?? '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
 
-/**
- * Builds a multi-page US Letter PDF with a title, subtitle and a monospaced table.
- * Returns the PDF as a binary string (Latin-1); pass to `download(..., 'application/pdf')` via Uint8Array.
- */
+// makes a simple pdf with a title and a table
 export function makePDF(title: string, subtitle: string, headers: string[], rows: (string | number)[][]): Uint8Array<ArrayBuffer> {
   const widths = headers.map((h, i) => Math.min(28, Math.max(h.length, ...rows.map((r) => String(r[i] ?? '').length))))
   const fmtRow = (r: (string | number)[]) => r.map((c, i) => { const s = String(c ?? ''); return (s.length > widths[i] ? s.slice(0, widths[i] - 1) + '~' : s).padEnd(widths[i]) }).join('  ')

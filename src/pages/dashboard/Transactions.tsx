@@ -15,8 +15,9 @@ import { cn, formatDate, formatDateTime, formatPhone, formatTime, formatUSD, iso
 import type { Appointment, Notification, Offer } from '@/types'
 import { report } from '@/lib/feedback'
 import { canDecideOffer, canSetAppointmentStatus } from '@/lib/permissions'
+import './Transactions.css'
 
-/* =================== APPOINTMENTS =================== */
+// appointments
 export function Appointments() {
   const user = useCurrentUser()!
   const { appointments: all } = useScoped()
@@ -49,7 +50,7 @@ export function Appointments() {
       {mine.length === 0 ? (
         <Card><EmptyState icon={CalendarDays} title={`No ${tab} appointments`} description={user.role === 'buyer' ? 'Request a viewing from any property page.' : 'Viewing requests from buyers will appear here.'} action={user.role === 'buyer' ? <Link to="/dashboard/discover"><Button>Discover properties</Button></Link> : undefined} /></Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="appointments-grid">
           <AnimatePresence>
             {mine.map((a) => {
               const p = props.find((x) => x.id === a.propertyId)
@@ -59,22 +60,22 @@ export function Appointments() {
               const party = user.role === 'buyer' ? `Agent: ${agent?.name}` : `Buyer: ${buyer?.name}`
               return (
                 <motion.div key={a.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <Card className="flex gap-4 p-4">
-                    <div className="flex w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-navy-900 py-2 text-white dark:bg-white/5">
-                      <span className="text-[10px] font-bold text-gold-300 uppercase">{new Date(a.date + 'T12:00').toLocaleDateString('en-US', { month: 'short' })}</span>
-                      <span className="font-display text-2xl font-semibold">{new Date(a.date + 'T12:00').getDate()}</span>
-                      <span className="text-[10px] text-white/60">{new Date(a.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                  <Card className="appointments-card">
+                    <div className="appointments-stack">
+                      <span className="appointments-label">{new Date(a.date + 'T12:00').toLocaleDateString('en-US', { month: 'short' })}</span>
+                      <span className="font-display appointments-label-2">{new Date(a.date + 'T12:00').getDate()}</span>
+                      <span className="appointments-label-3">{new Date(a.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short' })}</span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link to={`/property/${a.propertyId}`} className="truncate font-bold hover:text-gold-600">{p?.title ?? 'Removed property'}</Link>
+                    <div className="transactions-box">
+                      <div className="appointments-row">
+                        <Link to={`/property/${a.propertyId}`} className="appointments-link">{p?.title ?? 'Removed property'}</Link>
                         <StatusBadge status={a.status} />
                       </div>
-                      <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted"><MapPin className="size-3" /> {p ? `${p.address}, ${p.city}, ${p.state}` : '—'}</p>
-                      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-xs"><span className="flex items-center gap-1 font-semibold"><Clock className="size-3 text-gold-500" />{formatDate(a.date)} · {formatTime(a.time)}</span><span className="text-muted">{party}</span></p>
-                      {a.note && <p className="mt-1.5 line-clamp-2 rounded-lg surface-2 px-2.5 py-1.5 text-xs text-muted">“{a.note}”</p>}
+                      <p className="appointments-note"><MapPin className="size-3" /> {p ? `${p.address}, ${p.city}, ${p.state}` : '—'}</p>
+                      <p className="appointments-text"><span className="appointments-label-4"><Clock className="appointments-clock-icon" />{formatDate(a.date)} · {formatTime(a.time)}</span><span className="text-muted">{party}</span></p>
+                      {a.note && <p className="appointments-note-2">“{a.note}”</p>}
                       {active && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
+                        <div className="appointments-group">
                           {can(a, 'Confirmed') && <Button size="sm" variant="teal" onClick={() => report(setStatus(a.id, 'Confirmed'), 'Viewing confirmed; buyer notified')}><Check /> Confirm</Button>}
                           {can(a, 'Declined') && <Button size="sm" variant="ghost" className="text-red-600" onClick={() => report(setStatus(a.id, 'Declined'), 'Viewing declined; buyer notified')}><Ban /> Decline</Button>}
                           {can(a, 'Completed') && a.date <= today && <Button size="sm" variant="outline" onClick={() => report(setStatus(a.id, 'Completed'), 'Marked as completed')}><CheckCheck /> Complete</Button>}
@@ -98,7 +99,7 @@ export function Appointments() {
   )
 }
 
-/* =================== OFFERS =================== */
+// offers
 export function Offers() {
   const user = useCurrentUser()!
   const { offers: all } = useScoped()
@@ -108,7 +109,7 @@ export function Offers() {
     review: useStore((s) => s.reviewOffer), accept: useStore((s) => s.acceptOffer), reject: useStore((s) => s.rejectOffer),
     counter: useStore((s) => s.counterOffer), respond: useStore((s) => s.buyerRespondCounter), withdraw: useStore((s) => s.withdrawOffer),
   }
-  // the tab is in the URL, so the old Negotiations address still opens the right view
+  // tab is in the url so old links still work
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab')
   const filter = tab === 'open' || tab === 'negotiations' || tab === 'closed' ? tab : 'all'
@@ -144,37 +145,37 @@ export function Offers() {
             return (
               <motion.div key={o.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <Card className="overflow-hidden">
-                  <div className="flex flex-col gap-4 p-4 md:flex-row">
-                    <SmartImage src={p?.images[0]} alt={p?.title ?? 'Property'} className="h-28 w-full shrink-0 rounded-xl md:w-40" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="offers-stack">
+                    <SmartImage src={p?.images[0]} alt={p?.title ?? 'Property'} className="offers-image" />
+                    <div className="transactions-box">
+                      <div className="offers-list-price-group">
                         <div>
-                          <Link to={`/property/${o.propertyId}`} className="font-bold hover:text-gold-600">{p?.title ?? 'Property'}</Link>
-                          <p className="text-xs text-muted">List price {p ? formatUSD(p.price) : '—'} · Buyer {buyer?.name} · Seller {seller?.name}</p>
+                          <Link to={`/property/${o.propertyId}`} className="offers-link">{p?.title ?? 'Property'}</Link>
+                          <p className="transactions-note">List price {p ? formatUSD(p.price) : '—'} · Buyer {buyer?.name} · Seller {seller?.name}</p>
                         </div>
                         <StatusBadge status={o.status} />
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Offer</p><p className="font-display text-xl font-semibold">{formatUSD(o.amount)}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Counter</p><p className="font-display text-xl font-semibold text-violet-600 dark:text-violet-300">{o.counterAmount ? formatUSD(o.counterAmount) : '—'}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Submitted</p><p className="text-sm font-semibold">{formatDateTime(o.createdAt)}</p></div>
-                        <div><p className="text-[11px] font-bold text-muted uppercase">Updated</p><p className="text-sm font-semibold">{timeAgo(o.updatedAt)}</p></div>
+                      <div className="offers-offer-grid">
+                        <div><p className="offers-note">Offer</p><p className="font-display offers-text">{formatUSD(o.amount)}</p></div>
+                        <div><p className="offers-note">Counter</p><p className="font-display offers-text-2">{o.counterAmount ? formatUSD(o.counterAmount) : '—'}</p></div>
+                        <div><p className="offers-note">Submitted</p><p className="offers-text-3">{formatDateTime(o.createdAt)}</p></div>
+                        <div><p className="offers-note">Updated</p><p className="offers-text-3">{timeAgo(o.updatedAt)}</p></div>
                       </div>
-                      <div className="mt-3 flex items-center gap-1" aria-label="Offer progress">
+                      <div className="offers-offer-progress-row" aria-label="Offer progress">
                         {steps.map((s, i) => (
-                          <div key={s} className="flex flex-1 items-center gap-1">
-                            <span className={cn('h-1.5 flex-1 rounded-full', i <= stepIdx(o) ? (o.status === 'Rejected' || o.status === 'Withdrawn') && i === 3 ? 'bg-red-500' : 'bg-gold-400' : 'surface-2')} />
+                          <div key={s} className="offers-row">
+                            <span className={cn('offers-label', i <= stepIdx(o) ? (o.status === 'Rejected' || o.status === 'Withdrawn') && i === 3 ? 'offers-label-on' : 'offers-label-off' : 'offers-label-off-2')} />
                           </div>
                         ))}
                       </div>
-                      {o.message && <p className="mt-2 text-xs text-muted">“{o.message}”</p>}
-                      {o.terms && <p className="mt-2 rounded-lg surface-2 px-3 py-2 text-xs"><b>Terms:</b> {describeTerms(o.terms)}</p>}
-                      {o.status === 'Accepted' && <Link to="/dashboard/closings" className="mt-2 inline-block text-xs font-bold text-teal-700 underline dark:text-teal-300">Open closing tracker →</Link>}
+                      {o.message && <p className="offers-note-2">“{o.message}”</p>}
+                      {o.terms && <p className="offers-text-4"><b>Terms:</b> {describeTerms(o.terms)}</p>}
+                      {o.status === 'Accepted' && <Link to="/dashboard/closings" className="offers-open-closing-tracker-link">Open closing tracker →</Link>}
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 border-t border-line surface-2 px-4 py-3">
+                  <div className="offers-group">
                     <Button size="sm" variant="ghost" onClick={() => setHistoryOf(o)}><History /> History ({o.history.length})</Button>
-                    <div className="ml-auto flex flex-wrap gap-2">
+                    <div className="offers-group-2">
                       {decider && o.status === 'Submitted' && <Button size="sm" variant="outline" onClick={() => report(review(o.id))}><Eye /> Mark under review</Button>}
                       {decider && (o.status === 'Submitted' || o.status === 'Under Review') && (
                         <>
@@ -199,13 +200,13 @@ export function Offers() {
         </div>
       )}
       <Dialog open={!!historyOf} onOpenChange={(v) => !v && setHistoryOf(null)} title="Negotiation history" description={historyOf ? props.find((p) => p.id === historyOf.propertyId)?.title : ''}>
-        <ol className="relative space-y-5 border-l-2 border-line pl-5">
+        <ol className="offers-list">
           {historyOf?.history.map((h) => (
             <li key={h.id} className="relative">
-              <span className="absolute top-1 -left-[27px] size-3 rounded-full bg-gold-400 ring-4 ring-[var(--surface)]" />
-              <p className="text-sm font-bold">{h.action}{h.amount ? ` · ${formatUSD(h.amount)}` : ''}</p>
-              <p className="text-xs text-muted">{h.by} · {formatDateTime(h.at)}</p>
-              {h.message && <p className="mt-1 rounded-lg surface-2 px-3 py-2 text-sm">{h.message}</p>}
+              <span className="offers-badge" />
+              <p className="offers-text-5">{h.action}{h.amount ? ` · ${formatUSD(h.amount)}` : ''}</p>
+              <p className="transactions-note">{h.by} · {formatDateTime(h.at)}</p>
+              {h.message && <p className="offers-text-6">{h.message}</p>}
             </li>
           ))}
         </ol>
@@ -223,7 +224,7 @@ export function Offers() {
   )
 }
 
-/* =================== NOTIFICATIONS =================== */
+// notifications
 const kindTone: Record<Notification['kind'], string> = {
   match: 'bg-teal-100 text-teal-700', lead: 'bg-sky-100 text-sky-700', appointment: 'bg-violet-100 text-violet-700', offer: 'bg-gold-100 text-gold-700', counter: 'bg-violet-100 text-violet-700',
   message: 'bg-navy-100 text-navy-700', document: 'bg-emerald-100 text-emerald-700', followup: 'bg-amber-100 text-amber-800', system: 'bg-navy-100 text-navy-700',
@@ -245,14 +246,14 @@ export function Notifications() {
           <ul>
             <AnimatePresence initial={false}>
               {mine.map((n) => (
-                <motion.li key={n.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className={cn('flex items-start gap-4 border-b border-line px-5 py-4 last:border-0', !n.read && 'bg-gold-50/50 dark:bg-gold-500/5')}>
+                <motion.li key={n.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} className={cn('notifications-item', !n.read && 'notifications-item-on')}>
                   <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl text-[11px] font-bold uppercase dark:bg-white/5 dark:text-gold-300', kindTone[n.kind])}>{n.kind.slice(0, 3)}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-2 text-sm font-bold">{n.title} {!n.read && <span className="size-2 rounded-full bg-gold-400" />}</p>
-                    <p className="text-sm text-muted">{n.body}</p>
-                    <p className="mt-1 text-xs text-muted">{formatDateTime(n.at)}</p>
+                  <div className="transactions-box">
+                    <p className="notifications-text">{n.title} {!n.read && <span className="notifications-dot" />}</p>
+                    <p className="transactions-note-2">{n.body}</p>
+                    <p className="notifications-note">{formatDateTime(n.at)}</p>
                   </div>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="notifications-row">
                     {n.link && <Link to={n.link} onClick={() => markRead(n.id)}><Button size="sm" variant="outline">Open</Button></Link>}
                     {!n.read && <Button size="icon-sm" variant="ghost" onClick={() => markRead(n.id)} aria-label="Mark as read"><Check /></Button>}
                     <Button size="icon-sm" variant="ghost" onClick={() => del(n.id)} aria-label="Delete notification"><Trash2 /></Button>
@@ -267,7 +268,7 @@ export function Notifications() {
   )
 }
 
-/* =================== PROFILE =================== */
+// profile
 export function Profile() {
   const user = useCurrentUser()!
   const update = useStore((s) => s.updateProfile)
@@ -301,23 +302,23 @@ export function Profile() {
   return (
     <div key={loc.key}>
       <PageHeader eyebrow="Account" title="Profile settings" description="Manage your personal details, profile picture, password and login history." />
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <Card className="h-fit p-6 text-center">
-          <Avatar name={user.name} src={user.avatar} size={112} className="mx-auto ring-4 ring-gold-100 dark:ring-gold-500/20" />
-          <p className="mt-4 text-lg font-bold">{user.name}</p>
-          <p className="text-sm text-muted">{user.email}</p>
+      <div className="profile-member-since-grid">
+        <Card className="profile-member-since-card">
+          <Avatar name={user.name} src={user.avatar} size={112} className="profile-avatar" />
+          <p className="profile-text">{user.name}</p>
+          <p className="transactions-note-2">{user.email}</p>
           <Badge tone="gold" className="mt-2">{user.role}</Badge>
-          <label className="mt-5 block">
-            <span className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-line px-4 text-sm font-semibold hover:border-gold-300">Upload new photo</span>
+          <label className="profile-label">
+            <span className="profile-upload-new-photo-label">Upload new photo</span>
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => onAvatar(e.target.files?.[0])} />
           </label>
-          {user.avatar && <button className="mt-2 block w-full text-xs text-red-600 hover:underline" onClick={() => report(update({ avatar: undefined }), 'Photo removed')}>Remove photo</button>}
-          <p className="mt-4 text-xs text-muted">Member since {formatDate(user.createdAt)}</p>
+          {user.avatar && <button className="profile-remove-photo-btn" onClick={() => report(update({ avatar: undefined }), 'Photo removed')}>Remove photo</button>}
+          <p className="profile-member-since-note">Member since {formatDate(user.createdAt)}</p>
         </Card>
         <div className="space-y-6">
           <Card className="p-6">
-            <p className="mb-4 font-bold">Personal information</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <p className="profile-text-2">Personal information</p>
+            <div className="profile-grid">
               <Field label="Full name"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
               <Field label="Phone" hint="(555) 555-5555"><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhone(e.target.value) })} /></Field>
               <Field label="City"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
@@ -328,8 +329,8 @@ export function Profile() {
             <Button className="mt-5" onClick={() => report(update(user.role === 'agent' || user.role === 'admin' ? form : { ...form, title: undefined }))}>Save changes</Button>
           </Card>
           <Card className="p-6">
-            <p className="mb-4 font-bold">Change password</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <p className="profile-text-2">Change password</p>
+            <div className="profile-grid">
               <Field label="Current password"><Input type="password" value={pw.cur} onChange={(e) => setPw({ ...pw, cur: e.target.value })} /></Field>
               <Field label="New password" hint="8+ chars, uppercase & number"><Input type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} /></Field>
             </div>
@@ -341,13 +342,13 @@ export function Profile() {
             }}>Update password</Button>
           </Card>
           <Card>
-            <div className="border-b border-line px-6 py-4"><p className="font-bold">Login history</p><p className="text-xs text-muted">Recorded locally for this demo</p></div>
+            <div className="profile-login-history-box"><p className="font-bold">Login history</p><p className="transactions-note">Recorded locally for this demo</p></div>
             <ul>
-              {history.length === 0 && <li className="px-6 py-6 text-sm text-muted">No sign-ins recorded yet.</li>}
+              {history.length === 0 && <li className="profile-sign-ins-recorded-item">No sign-ins recorded yet.</li>}
               {history.map((l) => (
-                <li key={l.id} className="flex items-center justify-between gap-3 border-b border-line px-6 py-3 text-sm last:border-0">
-                  <div><p className="font-semibold">{l.device}</p><p className="text-xs text-muted">{l.location}</p></div>
-                  <div className="text-right"><Badge tone={l.success ? 'green' : 'red'}>{l.success ? 'Success' : 'Failed'}</Badge><p className="mt-0.5 text-xs text-muted">{formatDateTime(l.at)}</p></div>
+                <li key={l.id} className="profile-item">
+                  <div><p className="font-semibold">{l.device}</p><p className="transactions-note">{l.location}</p></div>
+                  <div className="text-right"><Badge tone={l.success ? 'green' : 'red'}>{l.success ? 'Success' : 'Failed'}</Badge><p className="profile-note">{formatDateTime(l.at)}</p></div>
                 </li>
               ))}
             </ul>

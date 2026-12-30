@@ -1,10 +1,6 @@
 import type { Role, User } from '@/types'
 
-/**
- * Single source of truth for dashboard route permissions.
- * Used by the router (RoleGate), the sidebar navigation and the post-login redirect.
- * Paths are relative to /dashboard.
- */
+// which role can open which dashboard page
 export interface Access { roles: Role[]; brokerOnly?: boolean }
 const ALL: Role[] = ['buyer', 'seller', 'agent', 'admin']
 
@@ -74,7 +70,7 @@ export function canAccess(user: User | null, access: Access | undefined) {
   return true
 }
 
-/** Resolve a concrete URL path (e.g. /dashboard/leads/l_01?x=1) to its access rule. */
+// find the access rule for a url
 export function accessForPath(path: string): Access | undefined {
   const clean = path.split('?')[0].split('#')[0].replace(/\/+$/, '')
   if (!clean.startsWith('/dashboard')) return { roles: ALL } // public pages

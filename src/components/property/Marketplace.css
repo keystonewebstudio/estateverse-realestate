@@ -1,0 +1,129 @@
+@reference "../../index.css";
+
+@layer components {
+  /* filter panel */
+  .filter-panel-grid {
+    @apply grid grid-cols-2 gap-3;
+  }
+
+  .filter-panel-amenities-text {
+    @apply mb-2 text-[13px] font-semibold;
+  }
+
+  .filter-panel-group {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .filter-panel-btn {
+    @apply rounded-full border px-2.5 py-1 text-xs font-semibold transition;
+  }
+
+  .filter-panel-btn-on {
+    @apply border-gold-400 bg-gold-400 text-navy-950;
+  }
+
+  .filter-panel-btn-off {
+    @apply border-line hover:border-gold-300;
+  }
+
+  /* marketplace */
+  .marketplace-container-on {
+    @apply mx-auto max-w-7xl px-5 py-10 lg:px-8;
+  }
+
+  .marketplace-eyebrow {
+    @apply eyebrow mb-2;
+  }
+
+  .marketplace-title {
+    @apply text-4xl font-semibold sm:text-5xl;
+  }
+
+  .marketplace-stack {
+    @apply relative mb-4 flex flex-col gap-3 sm:flex-row;
+  }
+
+  .marketplace-box {
+    @apply relative flex-1;
+  }
+
+  .marketplace-search-icon {
+    @apply absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted;
+  }
+
+  .marketplace-list {
+    @apply absolute top-full right-0 left-0 z-20 mt-1 overflow-hidden rounded-xl border border-line surface shadow-[var(--shadow-lift)];
+  }
+
+  .marketplace-btn {
+    @apply w-full px-4 py-2.5 text-left text-sm hover:bg-[var(--surface-2)];
+  }
+
+  .marketplace-row {
+    @apply flex gap-2;
+  }
+
+  .marketplace-group {
+    @apply mb-5 flex flex-wrap items-center gap-2;
+  }
+
+  .marketplace-text {
+    @apply mr-2 text-sm;
+  }
+
+  .marketplace-btn-2 {
+    @apply flex items-center gap-1 rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white dark:bg-white/10;
+  }
+
+  .marketplace-clear-all-filters-btn {
+    @apply text-xs font-bold text-gold-600 hover:underline dark:text-gold-300;
+  }
+
+  .marketplace-filters-grid {
+    @apply grid gap-6 lg:grid-cols-[280px_1fr];
+  }
+
+  .marketplace-sidebar {
+    @apply card sticky top-24 hidden h-fit max-h-[calc(100vh-7rem)] overflow-y-auto p-5 scrollbar-thin lg:block;
+  }
+
+  .marketplace-filters-row {
+    @apply mb-4 flex items-center justify-between;
+  }
+
+  .marketplace-reset-btn {
+    @apply text-xs font-bold text-gold-600 dark:text-gold-300;
+  }
+
+  .marketplace-filters-note {
+    @apply mt-3 text-xs text-muted;
+  }
+
+  .marketplace-grid {
+    @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .marketplace-grid-2 {
+    @apply grid gap-4 xl:grid-cols-[1fr_320px];
+  }
+
+  .marketplace-scroll {
+    @apply max-h-[640px] space-y-3 overflow-y-auto pr-1 scrollbar-thin;
+  }
+
+  .marketplace-grid-3 {
+    @apply grid gap-5;
+  }
+
+  .marketplace-grid-3-on {
+    @apply sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .marketplace-grid-3-off {
+    @apply grid-cols-1;
+  }
+
+  .marketplace-box-2 {
+    @apply mt-8 text-center;
+  }
+}

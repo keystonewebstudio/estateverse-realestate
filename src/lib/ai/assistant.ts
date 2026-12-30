@@ -1,5 +1,5 @@
 import type {
-  Appointment, BuyerAgreement, Deal, DocRecord, FollowUp, Lead, Lease, MaintenanceRequest, Offer, Property, PropertyCategory, RentPayment, User,
+  Appointment, BuyerAgreement, Deal, DocRecord, FollowUp, Lead, Lease, MaintenanceRequest, Offer, OpenHouse, Property, PropertyCategory, RentPayment, User,
 } from '@/types'
 import { formatDate, formatSqft, formatTime, formatUSD, isoDate, priceLabel } from '@/lib/utils'
 import { mortgage, affordability } from '@/lib/calculators'
@@ -9,11 +9,8 @@ import { recommend } from './recommend'
 import { KB, type KBEntry } from './knowledge'
 import { has, normalize, overlap, referenceIndex, STOP, type Normalized } from './nlu'
 
-/**
- * EstateVerse Assistant: a local, deterministic conversational layer over the 8 AI agents and the live app data.
- * Pipeline: normalise (typos, synonyms, Roman-Urdu) → detect intent → answer from live data / calculation / knowledge base.
- * No external language model is called; every answer is traceable to app data, a formula, or a curated KB entry.
- */
+// assistant: clean the question, find the intent, then answer from app data, formulas or the knowledge base
+// no outside AI model is used
 
 export type AgentName = 'Property Search Agent' | 'Lead Qualification Agent' | 'Property Valuation Agent' | 'Appointment Agent' | 'Follow-Up Agent' | 'Document Agent' | 'Recommendation Agent' | 'Broker Agent' | 'Knowledge Base' | 'Calculator'
 export interface AssistantReply { text: string; propertyIds?: string[]; links?: { label: string; to: string }[]; agent?: AgentName }
@@ -32,6 +29,7 @@ export interface AssistantContext {
   rentPayments: RentPayment[]
   maintenance: MaintenanceRequest[]
   documents: DocRecord[]
+  openHouses?: OpenHouse[]
   saved: string[]
   preferences?: { budget: number; city: string; category: string; beds: number; baths: number; amenities: string[]; listingType: 'sale' | 'rent' }
   lastPropertyIds: string[]
@@ -50,7 +48,7 @@ const money = (raw: string) => {
   return n
 }
 
-/* ---------------- property name matching ---------------- */
+// property name matching
 const GENERIC = new Set(['bedroom', 'bedrooms', 'bath', 'bathroom', 'pool', 'garage', 'downtown', 'loft', 'villa', 'apartment', 'apartments', 'estate', 'townhome', 'townhouse', 'penthouse', 'studio', 'one', 'two', 'three', 'four', 'five', 'lake', 'park', 'city', 'beach', 'ocean', 'garden', 'smart', 'cozy', 'family', 'starter', 'luxury', 'heights', 'east', 'west', 'north', 'south', 'upper', 'lower', 'brick', 'exposed', 'contemporary', 'craftsman', 'colonial', 'ranch', 'cottage', 'retreat', 'suite', 'flat', 'rent', 'sale', 'for', 'bay', 'hills', 'high', 'rise', 'with', 'the', 'and', 'home', 'house', 'residence', 'modern', 'family', 'luxury', 'condo', 'apartment', 'rental', 'unit', 'apt', 'street', 'avenue', 'drive', 'road', 'blvd', 'view', 'new', 'classic'])
 function findNamedProperties(raw: string, props: Property[]): Property[] {
   const t = ' ' + raw.toLowerCase().replace(/[^a-z0-9\s]/g, ' ') + ' '
@@ -77,7 +75,7 @@ function referenced(n: Normalized, raw: string, c: AssistantContext): Property[]
   return [ref === -1 ? last[last.length - 1] : last[ref] ?? last[0]]
 }
 
-/* ---------------- specific answers ---------------- */
+// specific answers
 function propertyFact(n: Normalized, p: Property, c: AssistantContext): string | null {
   const agent = c.users.find((u) => u.id === p.agentId)
   const facts: [string[], () => string][] = [
@@ -182,7 +180,7 @@ _Guideline only; a lender's pre-approval sets your real budget._`,
   }
 }
 
-/* ---------------- personal (role-aware) answers ---------------- */
+// personal (role-aware) answers
 function personal(n: Normalized, c: AssistantContext): AssistantReply | null {
   const u = c.user
   const wantsMine = has(n, 'my', 'mine', 'i have', 'do i', 'am i', 'did i', 'status')
@@ -258,7 +256,37 @@ function personal(n: Normalized, c: AssistantContext): AssistantReply | null {
   return null
 }
 
-/* ---------------- market statistics ---------------- */
+// "open houses this weekend", "my open houses", "any open house in Miami"
+function openHouseAnswer(raw: string, c: AssistantContext): AssistantReply {
+  const t = raw.toLowerCase()
+  const city = parseQuery(raw).city
+  const now = new Date(), today = isoDate(now)
+  const day = (add: number) => isoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + add))
+  const dow = now.getDay()
+  let from = today, to = '9999', when = ''
+  if (/weekend/.test(t)) {
+    const next = /next weekend/.test(t) ? 7 : 0
+    from = day((dow === 0 ? 0 : 6 - dow) + next); to = day((dow === 0 ? 0 : 7 - dow) + next); when = next ? ' next weekend' : ' this weekend'
+  } else if (/today|tonight|\baaj\b/.test(t)) { to = today; when = ' today' }
+  else if (/tomorrow/.test(t)) { from = to = day(1); when = ' tomorrow' }
+  else if (/this week/.test(t)) { to = day((7 - dow) % 7); when = ' this week' }
+  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  const mine = /\bmy\b|\bmere\b|\bmeri\b/.test(t) && c.user
+  const all = (c.openHouses ?? [])
+    .map((o) => ({ o, p: c.properties.find((x) => x.id === o.propertyId) }))
+    .filter((x): x is { o: OpenHouse; p: Property } => !!x.p && x.p.status === 'Active' && !x.o.cancelled && (x.o.date > today || (x.o.date === today && x.o.end > clock)))
+    .filter(({ o, p }) => (!city || p.city === city) && (!mine || o.attendees.includes(c.user!.id) || o.hostId === c.user!.id || p.agentId === c.user!.id || p.sellerId === c.user!.id))
+    .sort((a, b) => (a.o.date + a.o.start).localeCompare(b.o.date + b.o.start))
+  const hits = all.filter(({ o }) => o.date >= from && o.date <= to)
+  const show = (l: typeof all) => l.slice(0, 5).map(({ o, p }) => `• ${formatDate(o.date)}, ${formatTime(o.start)} – ${formatTime(o.end)}: **${p.title}**, ${p.city}, ${p.state} (${o.attendees.length}/${o.capacity} registered)`).join('\n')
+  const links = [{ label: 'All open houses', to: '/open-houses' }]
+  const what = `${mine ? 'open houses of yours' : 'open houses'}${city ? ` in ${city}` : ''}`
+  if (hits.length) return { agent: 'Appointment Agent', text: `**${hits.length} ${hits.length === 1 ? what.replace('houses', 'house') : what}${when}:**\n${show(hits)}`, propertyIds: [...new Set(hits.slice(0, 5).map((x) => x.p.id))], links }
+  if (all.length) return { agent: 'Appointment Agent', text: `No ${what}${when}. The next ones are:\n${show(all)}`, propertyIds: [...new Set(all.slice(0, 5).map((x) => x.p.id))], links }
+  return { agent: 'Appointment Agent', text: `There are no upcoming ${what} right now. You can still open a listing and choose **Request a viewing**.`, links }
+}
+
+// market statistics
 function marketStats(raw: string, n: Normalized, c: AssistantContext): AssistantReply | null {
   const pq = parseQuery(`${raw} ${n.text}`)
   let pool = onMarket(c)
@@ -303,13 +331,13 @@ function marketStats(raw: string, n: Normalized, c: AssistantContext): Assistant
   return null
 }
 
-/* ---------------- knowledge base ---------------- */
+// knowledge base
 function kbRank(n: Normalized): { e: KBEntry; score: number }[] {
   return KB.map((e) => ({ e, score: overlap(n, e.keywords) + (has(n, ...e.title.toLowerCase().split(/\W+/).filter((w) => w.length > 4 && !STOP.has(w))) ? 0.5 : 0) }))
     .filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
 }
 
-/* ---------------- main entry ---------------- */
+// main entry
 export function assistantReply(input: string, c: AssistantContext): AssistantReply {
   const raw = input.trim()
   const n = normalize(raw)
@@ -334,11 +362,17 @@ export function assistantReply(input: string, c: AssistantContext): AssistantRep
   if ((has(n, 'payment', 'monthly', 'emi', 'per month') && has(n, 'loan', 'house', 'price', 'buy') || has(n, 'mortgage payment', 'monthly payment', 'calculate payment')) && /\d/.test(raw)) return mortgageAnswer(raw)
   if (has(n, 'afford', 'how much house') && !/\d/.test(raw)) return affordAnswer(raw)
 
-  // explanatory questions ("what is…", "how does…", "what happens after…") go to the knowledge base first
+  // "what is" / "how does" questions go to the knowledge base first
   const kb = kbRank(n)
   const howTo = has(n, 'what is', 'what are', 'what does', 'how does', 'how do i', 'how do you', 'how to', 'how can i', 'what happens', 'explain', 'meaning of', 'define', 'why do', 'why is', 'who pays', 'do i need', 'should i', 'difference between', 'tell me about')
   const statusAsk = has(n, 'pending', 'upcoming', 'due', 'status', 'how many', 'average', 'cheapest', 'my offers', 'my viewings', 'my leads', 'my rent', 'my listings')
   const namedNow = findNamedProperties(raw, c.properties)
+  if (/open[\s-]?houses?\b/i.test(raw)) {
+    const asksHow = howTo || /\b(how|why|schedule|host|register)\b/i.test(raw)
+    if (!asksHow || /weekend|today|tomorrow|this week|upcoming|\bmy\b/i.test(raw)) return openHouseAnswer(raw, c)
+    const info = KB.find((e) => e.id === 'open-house')!
+    return { agent: 'Knowledge Base', text: info.answer, links: info.links }
+  }
   if (howTo && !statusAsk && !namedNow.length && kb[0]?.score >= 1.5) {
     const top = kb[0].e
     const related = kb.slice(1, 3).filter((x) => x.score >= 1).map((x) => x.e.title)
@@ -424,7 +458,7 @@ export function assistantReply(input: string, c: AssistantContext): AssistantRep
     }
   }
 
-  // honest fallback with guidance (never a dead end)
+  // not understood, suggest something
   const guess = KB.map((e) => ({ e, s: e.keywords.filter((k) => words.some((w) => w.length > 3 && (k.includes(w) || w.includes(k)))).length })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3)
   return {
     text: `I'm not sure I understood "${raw.length > 80 ? raw.slice(0, 80) + '…' : raw}". Could you rephrase it?${guess.length ? `\nDid you mean: ${guess.map((g) => `**${g.e.title}**`).join(', ')}?` : ''}
@@ -444,9 +478,10 @@ export const SUGGESTED_QUESTIONS = [
   'Monthly payment on a $650k home with 10% down at 6.5%',
   'What happens after my offer is accepted?',
   'How many homes are for sale and which cities?',
+  'Any open houses this weekend?',
 ]
 
-/** Broker Agent: pipeline analytics over CRM leads. */
+// lead numbers for the broker agent
 export function analyzePipeline(leads: Lead[]) {
   const open = leads.filter((l) => l.stage !== 'Closed')
   const byStage = leads.reduce<Record<string, number>>((a, l) => ((a[l.stage] = (a[l.stage] ?? 0) + 1), a), {})

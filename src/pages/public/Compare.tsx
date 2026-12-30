@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, EmptyState, PageHeader } from '@/components/ui/misc'
 import { cn, formatNumber, formatUSD, priceLabel } from '@/lib/utils'
 import type { Property } from '@/types'
+import './Compare.css'
 
 export function CompareView({ embedded }: { embedded?: boolean }) {
   const ids = useStore((s) => s.compare)
@@ -38,45 +39,48 @@ export function CompareView({ embedded }: { embedded?: boolean }) {
   ]
 
   return (
-    <div className={cn(!embedded && 'mx-auto max-w-7xl px-5 py-10 lg:px-8')}>
+    <div className={cn(!embedded && 'compare-container-on')}>
       <PageHeader eyebrow="Side by side" title="Compare properties" description="Add up to four properties from any listing using the compare button. Best values in each row are highlighted." actions={items.length > 0 && <Button variant="outline" onClick={clear}><Trash2 /> Clear all</Button>} />
       {items.length === 0 ? (
         <Card><EmptyState icon={GitCompare} title="No properties to compare yet" description="Tap the compare icon on any property card to add it here." action={<Link to="/properties"><Button>Browse properties</Button></Link>} /></Card>
       ) : (
-        <Card className="overflow-x-auto scrollbar-thin">
-          <table className="w-full min-w-[720px] text-sm">
+        <>
+        {items.length === 1 && <p className="compare-hint">Add at least one more property to compare. <Link to="/properties" className="font-semibold underline">Browse properties</Link></p>}
+        <Card className="compare-card">
+          <table className="compare-table">
             <thead>
               <tr>
-                <th className="w-44 p-4" />
+                <th className="compare-box" />
                 {items.map((p) => (
-                  <th key={p.id} className="p-4 text-left align-top font-normal">
-                    <Link to={`/property/${p.id}`}><SmartImage src={p.images[0]} alt={p.title} className="aspect-[4/3] rounded-xl" /></Link>
-                    <Link to={`/property/${p.id}`} className="mt-3 block font-bold hover:text-gold-600">{p.title}</Link>
-                    <button onClick={() => toggle(p.id)} className="mt-1 text-xs font-semibold text-red-600 hover:underline">Remove</button>
+                  <th key={p.id} className="compare-box-2">
+                    <Link to={`/property/${p.id}`}><SmartImage src={p.images[0]} alt={p.title} className="compare-image" /></Link>
+                    <Link to={`/property/${p.id}`} className="compare-link">{p.title}</Link>
+                    <button onClick={() => toggle(p.id)} className="compare-remove-btn">Remove</button>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.label} className="border-t border-line">
-                  <td className="p-4 text-xs font-bold tracking-wider text-muted uppercase">{r.label}</td>
+                <tr key={r.label} className="compare-box-3">
+                  <td className="compare-box-4">{r.label}</td>
                   {items.map((p) => (
-                    <td key={p.id} className={cn('p-4 font-semibold', r.winner === p.id && 'bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300')}>
-                      <span className="flex items-center gap-1.5">{r.get(p)} {r.winner === p.id && <Trophy className="size-3.5" />}</span>
+                    <td key={p.id} className={cn('compare-box-5', r.winner === p.id && 'compare-box-5-on')}>
+                      <span className="compare-label">{r.get(p)} {r.winner === p.id && <Trophy className="size-3.5" />}</span>
                     </td>
                   ))}
                 </tr>
               ))}
               {amenities.map((a) => (
-                <tr key={a} className="border-t border-line">
-                  <td className="p-4 text-[13px] text-muted">{a}</td>
-                  {items.map((p) => <td key={p.id} className="p-4">{p.amenities.includes(a) ? <Check className="size-4 text-teal-600" /> : <Minus className="size-4 text-muted/50" />}</td>)}
+                <tr key={a} className="compare-box-3">
+                  <td className="compare-box-6">{a}</td>
+                  {items.map((p) => <td key={p.id} className="p-4">{p.amenities.includes(a) ? <Check className="compare-check-icon" /> : <Minus className="size-4 text-muted/50" />}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </Card>
+        </>
       )}
     </div>
   )

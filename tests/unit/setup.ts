@@ -1,3 +1,3 @@
 import { webcrypto } from 'node:crypto'
-// jsdom doesn't always expose SubtleCrypto; use Node's Web Crypto implementation (same API as browsers)
+// use node crypto, jsdom does not have it
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true })

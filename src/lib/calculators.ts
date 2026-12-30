@@ -1,9 +1,6 @@
-/**
- * Financial calculators (US conventions). Illustrative estimates only, not financial advice,
- * loan approval or guaranteed outcomes.
- */
+// loan and investment formulas (US)
 
-/** Standard amortised monthly payment: P·r / (1 − (1+r)^−n). Handles a 0% rate. */
+// monthly payment formula, works with 0% too
 export function monthlyPI(principal: number, annualRatePct: number, years: number) {
   const n = Math.round(years * 12)
   if (principal <= 0 || n <= 0) return 0
@@ -20,7 +17,7 @@ export interface MortgageInput {
   taxRatePct: number // annual property tax as % of price
   insuranceYear: number // annual homeowners insurance (USD)
   hoaMonth: number
-  pmiRatePct: number // annual PMI as % of loan, applied only when down payment < 20%
+  pmiRatePct: number // pmi, only when down payment is under 20%
 }
 
 export function mortgage(i: MortgageInput) {
@@ -36,7 +33,7 @@ export function mortgage(i: MortgageInput) {
   return { down, loan, pi, tax, insurance, hoa: i.hoaMonth, pmi, total, totalInterest: Math.max(0, totalInterest), totalPaid: pi * n + down }
 }
 
-/** Remaining balance after k payments. */
+// loan left after k payments
 export function balanceAfter(principal: number, annualRatePct: number, years: number, k: number) {
   const r = annualRatePct / 100 / 12
   const pmt = monthlyPI(principal, annualRatePct, years)
@@ -53,14 +50,11 @@ export interface AffordabilityInput {
   taxRatePct: number
   insuranceYear: number
   hoaMonth: number
-  frontEndPct?: number // housing cost / gross monthly income (default 28%)
-  backEndPct?: number // total debt / gross monthly income (default 36%)
+  frontEndPct?: number // housing cost limit, 28% of income
+  backEndPct?: number // total debt limit, 36% of income
 }
 
-/**
- * Maximum affordable price using the common 28/36 debt-to-income guideline.
- * Solves price such that P&I + tax + insurance + HOA equals the allowed housing budget.
- */
+// max price with the 28/36 rule
 export function affordability(i: AffordabilityInput) {
   const front = (i.frontEndPct ?? 28) / 100
   const back = (i.backEndPct ?? 36) / 100
@@ -71,7 +65,7 @@ export function affordability(i: AffordabilityInput) {
   const factor = r === 0 ? 1 / n : r / (1 - Math.pow(1 + r, -n)) // P&I per $1 of loan
   const fixed = i.insuranceYear / 12 + i.hoaMonth
   const taxPerDollar = i.taxRatePct / 100 / 12
-  // budget = factor*(price - down) + taxPerDollar*price + fixed  →  price = (budget - fixed + factor*down) / (factor + taxPerDollar)
+  // solve for price from the monthly budget
   const price = Math.max(0, (housingBudget - fixed + factor * i.downPayment) / (factor + taxPerDollar))
   const maxPrice = housingBudget <= fixed ? 0 : Math.max(0, price)
   const loan = Math.max(0, maxPrice - i.downPayment)

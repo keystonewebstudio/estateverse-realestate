@@ -1,0 +1,43 @@
+@reference "../../index.css";
+
+@layer components {
+  .open-houses-page {
+    @apply mx-auto max-w-7xl px-5 py-10 lg:px-8;
+  }
+
+  .open-houses-page-grid {
+    @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .open-houses-page-card {
+    @apply flex flex-col overflow-hidden;
+  }
+
+  .open-houses-page-image {
+    @apply aspect-[16/10] w-full;
+  }
+
+  .open-houses-page-body {
+    @apply flex flex-1 flex-col gap-1 p-4 text-sm;
+  }
+
+  .open-houses-page-date {
+    @apply font-semibold text-gold-600 dark:text-gold-300;
+  }
+
+  .open-houses-page-title {
+    @apply text-base font-bold hover:underline;
+  }
+
+  .open-houses-page-note {
+    @apply text-xs text-muted;
+  }
+
+  .open-houses-page-price {
+    @apply mt-1 flex flex-wrap items-center justify-between gap-2 font-semibold;
+  }
+
+  .open-houses-page-action {
+    @apply mt-auto pt-3;
+  }
+}

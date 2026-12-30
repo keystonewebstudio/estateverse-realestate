@@ -34,6 +34,7 @@ export function Label({ className, ...p }: React.LabelHTMLAttributes<HTMLLabelEl
   return <label className={cn('mb-1.5 block text-[13px] font-semibold text-fg', className)} {...p} />
 }
 
+// label + input + error message
 export function Field({ label, error, hint, htmlFor, children, className }: { label: string; error?: string; hint?: string; htmlFor?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>

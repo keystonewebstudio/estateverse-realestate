@@ -1,11 +1,11 @@
-@import 'tailwindcss';
+@import 'tailwindcss' theme(static); /* static: page css files also need the theme variables */
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/manrope';
 @import 'leaflet/dist/leaflet.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme static {
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
 
@@ -62,6 +62,8 @@
     --muted: #93a1b8;
     color-scheme: dark;
   }
+  /* one column grids should shrink on phones */
+  * { grid-auto-columns: minmax(0, 1fr); }
   html { -webkit-font-smoothing: antialiased; }
   body {
     background: var(--bg);

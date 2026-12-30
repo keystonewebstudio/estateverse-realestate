@@ -1,0 +1,311 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .overview-link {
+    @apply text-xs font-bold text-gold-600 dark:text-gold-300;
+  }
+
+  .overview-note {
+    @apply p-6 text-sm text-muted;
+  }
+
+  .overview-grid {
+    @apply grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4;
+  }
+
+  .overview-grid-2 {
+    @apply mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr];
+  }
+
+  .overview-item {
+    @apply flex items-center gap-3 border-b border-line px-5 py-3 last:border-0;
+  }
+
+  .overview-box {
+    @apply min-w-0 flex-1;
+  }
+
+  .overview-text {
+    @apply truncate text-sm font-semibold;
+  }
+
+  .overview-note-2 {
+    @apply text-xs text-muted;
+  }
+
+  .overview-note-3 {
+    @apply p-3 text-sm text-muted;
+  }
+
+  .overview-box-2 {
+    @apply h-72 p-4;
+  }
+
+  .overview-row {
+    @apply flex h-72 items-center p-4;
+  }
+
+  .overview-list {
+    @apply flex-1 space-y-2 text-sm;
+  }
+
+  .overview-item-2 {
+    @apply flex items-center gap-2;
+  }
+
+  .overview-label {
+    @apply size-2.5 rounded-full;
+  }
+
+  .overview-grid-3 {
+    @apply mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr];
+  }
+
+  .overview-grid-4 {
+    @apply mt-6 grid gap-6 lg:grid-cols-3;
+  }
+
+  /* activity */
+  .activity-item {
+    @apply flex gap-3 border-b border-line px-5 py-3 last:border-0;
+  }
+
+  .activity-text {
+    @apply text-sm font-semibold;
+  }
+
+  .activity-note {
+    @apply truncate text-xs text-muted;
+  }
+
+  .activity-label {
+    @apply ml-auto shrink-0 text-[11px] text-muted;
+  }
+
+  /* buyer overview */
+  .buyer-overview-grid {
+    @apply grid gap-4 p-4 md:grid-cols-2 2xl:grid-cols-3;
+  }
+
+  .buyer-overview-image {
+    @apply h-10 w-14 rounded-lg;
+  }
+
+  .buyer-overview-item {
+    @apply flex items-center gap-3 rounded-xl p-2 hover:bg-[var(--surface-2)];
+  }
+
+  .buyer-overview-icon-box {
+    @apply grid w-12 place-items-center rounded-lg bg-navy-900 py-1.5 text-white dark:bg-white/5;
+  }
+
+  .buyer-overview-label {
+    @apply text-[10px] text-gold-300 uppercase;
+  }
+
+  .buyer-overview-label-2 {
+    @apply text-lg leading-none font-semibold;
+  }
+
+  .buyer-overview-current-lease-row {
+    @apply flex items-center justify-between;
+  }
+
+  .buyer-overview-mo-text {
+    @apply mt-1 text-sm;
+  }
+
+  .buyer-overview-rent-up-date-text {
+    @apply mt-2 text-sm font-semibold text-teal-600;
+  }
+
+  /* seller overview */
+  .seller-overview-document-integrity-grid {
+    @apply mt-6 grid gap-6 xl:grid-cols-3;
+  }
+
+  .seller-overview-documents-fingerprinted-note {
+    @apply text-sm text-muted;
+  }
+
+  .seller-overview-box {
+    @apply mt-4 space-y-2;
+  }
+
+  .seller-overview-row {
+    @apply flex items-center gap-2 text-sm;
+  }
+
+  .seller-overview-file-text-icon {
+    @apply size-4 text-gold-500;
+  }
+
+  .seller-overview-label {
+    @apply flex-1 truncate;
+  }
+
+  /* agent overview */
+  .agent-overview-box {
+    @apply h-64 p-4;
+  }
+
+  .agent-overview-list {
+    @apply space-y-2 p-4;
+  }
+
+  .agent-overview-item {
+    @apply flex gap-3 rounded-xl surface-2 p-3 text-sm;
+  }
+
+  .agent-overview-badge {
+    @apply grid size-6 shrink-0 place-items-center rounded-full bg-navy-900 text-[11px] font-bold text-gold-300;
+  }
+
+  .agent-overview-item-2 {
+    @apply flex items-start gap-2 rounded-lg p-2 text-sm;
+  }
+
+  .agent-overview-list-todo-icon {
+    @apply mt-0.5 size-4 text-gold-500;
+  }
+
+  .agent-overview-item-3 {
+    @apply flex items-center gap-2 rounded-lg p-2 text-sm;
+  }
+
+  .agent-overview-calendar-days-icon {
+    @apply size-4 text-violet-500;
+  }
+
+  .agent-overview-text {
+    @apply truncate font-semibold;
+  }
+
+  .agent-overview-box-2 {
+    @apply h-48 p-3;
+  }
+
+  .agent-overview-grid {
+    @apply grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5;
+  }
+
+  .agent-overview-link {
+    @apply rounded-xl surface-2 p-3 transition hover:ring-2 hover:ring-gold-300;
+  }
+
+  .agent-overview-text-2 {
+    @apply truncate text-sm font-bold;
+  }
+
+  .agent-overview-note {
+    @apply mt-2 text-xs text-muted;
+  }
+
+  .agent-overview-row {
+    @apply mt-1 flex items-center gap-2;
+  }
+
+  .agent-overview-label {
+    @apply text-xs font-bold;
+  }
+
+  /* admin overview */
+  .admin-overview-item {
+    @apply flex items-center gap-3 border-b border-line px-5 py-2.5 text-sm last:border-0;
+  }
+
+  .admin-overview-label {
+    @apply min-w-0 flex-1 truncate text-muted;
+  }
+
+  .admin-overview-label-2 {
+    @apply shrink-0 text-xs text-muted;
+  }
+
+  .admin-overview-box {
+    @apply mt-4 space-y-3 text-sm;
+  }
+
+  .admin-overview-row {
+    @apply flex justify-between;
+  }
+
+  /* saved list */
+  .saved-list-grid {
+    @apply grid gap-5 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  /* recommendations */
+  .recommendations-strong-matches-grid {
+    @apply grid gap-6 lg:grid-cols-[320px_1fr];
+  }
+
+  .recommendations-card {
+    @apply h-fit p-5 lg:sticky lg:top-24;
+  }
+
+  .recommendations-budget-box {
+    @apply mt-4 space-y-1.5 rounded-xl surface-2 p-3 text-sm;
+  }
+
+  .recommendations-budget-input {
+    @apply w-full accent-[#b98c3c];
+  }
+
+  .recommendations-grid {
+    @apply grid grid-cols-2 gap-3;
+  }
+
+  .recommendations-must-have-amenities-text {
+    @apply mb-2 text-[13px] font-semibold;
+  }
+
+  .recommendations-grid-2 {
+    @apply grid grid-cols-2 gap-2;
+  }
+
+  .recommendations-strong-matches-note {
+    @apply mb-3 text-sm text-muted;
+  }
+
+  .recommendations-card-2 {
+    @apply flex flex-col gap-4 p-4 sm:flex-row;
+  }
+
+  .recommendations-image {
+    @apply h-36 w-full rounded-xl sm:w-52;
+  }
+
+  .recommendations-bd-row {
+    @apply flex items-start justify-between gap-3;
+  }
+
+  .recommendations-link {
+    @apply font-bold hover:text-gold-600;
+  }
+
+  .recommendations-text {
+    @apply text-3xl font-semibold text-teal-600 dark:text-teal-300;
+  }
+
+  .recommendations-match-note {
+    @apply text-[10px] font-bold text-muted uppercase;
+  }
+
+  .recommendations-list {
+    @apply mt-3 space-y-1 text-sm;
+  }
+
+  .recommendations-item {
+    @apply flex gap-2;
+  }
+
+  .recommendations-lightbulb-icon {
+    @apply mt-0.5 size-3.5 shrink-0 text-gold-500;
+  }
+
+  .recommendations-group {
+    @apply mt-2 flex flex-wrap gap-1;
+  }
+}

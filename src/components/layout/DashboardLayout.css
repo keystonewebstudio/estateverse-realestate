@@ -1,0 +1,162 @@
+@reference "../../index.css";
+
+@layer components {
+  /* sidebar nav */
+  .sidebar-nav-dashboard-nav {
+    @apply flex-1 space-y-6 overflow-y-auto px-3 py-4 scrollbar-thin;
+  }
+
+  .sidebar-nav-text {
+    @apply mb-2 px-3 text-[10.5px] font-bold tracking-[0.16em] text-white/40 uppercase;
+  }
+
+  .sidebar-nav-link {
+    @apply relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-semibold transition-colors;
+  }
+
+  .sidebar-nav-link-on {
+    @apply text-white;
+  }
+
+  .sidebar-nav-link-off {
+    @apply text-white/60 hover:bg-white/5 hover:text-white;
+  }
+
+  .sidebar-nav-link-on-2 {
+    @apply justify-center px-0;
+  }
+
+  .sidebar-nav-label {
+    @apply absolute inset-0 rounded-xl bg-white/10 ring-1 ring-white/10;
+  }
+
+  .sidebar-nav-label-2 {
+    @apply absolute top-2 bottom-2 left-0 w-[3px] rounded-r bg-gold-400;
+  }
+
+  .sidebar-nav-box {
+    @apply relative size-[18px] shrink-0;
+  }
+
+  .sidebar-nav-box-on {
+    @apply text-gold-300;
+  }
+
+  .sidebar-nav-label-3 {
+    @apply relative flex-1 truncate;
+  }
+
+  .sidebar-nav-badge {
+    @apply relative rounded-full bg-gold-400 px-1.5 text-[10px] font-bold text-navy-950;
+  }
+
+  .sidebar-nav-dot {
+    @apply absolute top-1 right-2 size-2 rounded-full bg-gold-400;
+  }
+
+  /* dashboard layout */
+  .dashboard-layout-row {
+    @apply flex min-h-screen;
+  }
+
+  .dashboard-layout-sidebar {
+    @apply sticky top-0 hidden h-screen shrink-0 flex-col bg-navy-950 transition-[width] duration-300 lg:flex;
+  }
+
+  .dashboard-layout-sidebar-on {
+    @apply w-[76px];
+  }
+
+  .dashboard-layout-sidebar-off {
+    @apply w-[264px];
+  }
+
+  .dashboard-layout-row-2 {
+    @apply flex h-[68px] items-center border-b border-white/10 px-5;
+  }
+
+  .dashboard-layout-row-2-on {
+    @apply justify-center px-0;
+  }
+
+  .dashboard-layout-box {
+    @apply border-t border-white/10 p-3;
+  }
+
+  .dashboard-layout-row-3 {
+    @apply mb-2 flex items-center gap-3 rounded-xl bg-white/5 p-2.5;
+  }
+
+  .dashboard-layout-text {
+    @apply truncate text-[13px] font-bold text-white;
+  }
+
+  .dashboard-layout-text-2 {
+    @apply text-[11px] text-gold-300;
+  }
+
+  .dashboard-layout-collapse-sidebar-btn {
+    @apply flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-semibold text-white/50 hover:bg-white/5 hover:text-white;
+  }
+
+  .dashboard-layout-chevrons-left-icon {
+    @apply size-4 transition;
+  }
+
+  .dashboard-layout-chevrons-left-icon-on {
+    @apply rotate-180;
+  }
+
+  .dashboard-layout-stack {
+    @apply flex h-full flex-col bg-navy-950;
+  }
+
+  .dashboard-layout-stack-2 {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .dashboard-layout-header {
+    @apply sticky top-0 z-30 flex h-[68px] items-center gap-3 border-b border-line bg-[var(--surface)]/85 px-4 backdrop-blur-xl sm:px-6;
+  }
+
+  .dashboard-layout-search-us-properties-link {
+    @apply hidden h-10 max-w-md flex-1 items-center gap-2 rounded-xl border border-line surface-2 px-3.5 text-sm text-muted transition hover:border-gold-300 md:flex;
+  }
+
+  .dashboard-layout-row-4 {
+    @apply ml-auto flex items-center gap-1;
+  }
+
+  .dashboard-layout-link {
+    @apply hidden sm:block;
+  }
+
+  .dashboard-layout-box-2 {
+    @apply border-b border-dashed border-gold-400/50 bg-gold-50 px-4 py-1.5 text-center text-[11.5px] font-semibold text-gold-700 dark:bg-gold-500/5 dark:text-gold-300 sm:px-6;
+  }
+
+  .dashboard-layout-frontend-demonstration-data-label {
+    @apply hidden sm:inline;
+  }
+
+  .dashboard-layout-main {
+    @apply mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+  }
+
+  /* role gate */
+  .role-gate-card {
+    @apply card mx-auto mt-10 max-w-lg p-8 text-center;
+  }
+
+  .role-gate-heading {
+    @apply mt-2 text-2xl font-semibold;
+  }
+
+  .role-gate-note {
+    @apply mt-2 text-sm text-muted;
+  }
+
+  .role-gate-link {
+    @apply mt-5 inline-block;
+  }
+}

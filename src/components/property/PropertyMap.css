@@ -1,0 +1,35 @@
+@reference "../../index.css";
+
+/* map box and its loading skeleton share the same height */
+.property-map {
+  height: var(--map-height);
+}
+
+/* leaflet needs a full size container or tiles don't show */
+.property-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+@layer components {
+  /* property map */
+  .property-map-box {
+    @apply overflow-hidden rounded-2xl border border-line;
+  }
+
+  .property-map-text {
+    @apply text-sm font-bold;
+  }
+
+  .property-map-text-2 {
+    @apply text-xs text-gray-500;
+  }
+
+  .property-map-text-3 {
+    @apply mt-1 text-sm font-bold;
+  }
+
+  .property-map-view-details-link {
+    @apply mt-1 inline-block text-xs font-bold text-[#9a7030];
+  }
+}

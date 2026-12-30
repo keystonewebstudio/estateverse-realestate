@@ -2,6 +2,7 @@ import * as React from 'react'
 import { motion } from 'framer-motion'
 import { Building2, FlaskConical, type LucideIcon } from 'lucide-react'
 import { cn, initials } from '@/lib/utils'
+import './misc.css'
 
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('card', className)} {...p} />
@@ -18,6 +19,7 @@ export function CardHeader({ title, description, action, className }: { title: R
   )
 }
 
+// badge colours
 const badgeTones = {
   neutral: 'bg-navy-100 text-navy-700 dark:bg-navy-800 dark:text-navy-200',
   gold: 'bg-gold-100 text-gold-700 dark:bg-gold-500/15 dark:text-gold-300',
@@ -33,6 +35,7 @@ export function Badge({ tone = 'neutral', className, children }: { tone?: Tone; 
   return <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap', badgeTones[tone], className)}>{children}</span>
 }
 
+// which colour goes with which status
 export const statusTone = (s: string): Tone =>
   ({
     Active: 'green', Confirmed: 'green', Accepted: 'green', Verified: 'green', Completed: 'teal', Closed: 'teal', Registered: 'blue',
@@ -44,7 +47,7 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={statusTone(status)}>{status}</Badge>
 }
 
-/** Clear, honest labelling for simulated AI / ML / blockchain features. */
+// label for simulated features
 export function DemoBadge({ children = 'Simulated demo', className }: { children?: React.ReactNode; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-full border border-dashed border-gold-400/70 bg-gold-50 px-2.5 py-0.5 text-[11px] font-bold text-gold-700 dark:bg-gold-500/10 dark:text-gold-300', className)}>
@@ -57,18 +60,21 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('skeleton rounded-lg', className)} />
 }
 
+// shows photo, or initials if there is no photo
 export function Avatar({ name, src, size = 40, className }: { name: string; src?: string; size?: number; className?: string }) {
   const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 4
   const bgs = ['bg-navy-800 text-gold-200', 'bg-teal-700 text-white', 'bg-gold-500 text-navy-950', 'bg-navy-600 text-white']
+  const sizeVar = { '--avatar-size': `${size}px` } as React.CSSProperties // used in misc.css
   return src ? (
-    <img src={src} alt={name} className={cn('shrink-0 rounded-full object-cover', className)} style={{ width: size, height: size }} />
+    <img src={src} alt={name} className={cn('avatar shrink-0 rounded-full object-cover', className)} style={sizeVar} />
   ) : (
-    <div aria-label={name} className={cn('grid shrink-0 place-items-center rounded-full font-bold', bgs[hue], className)} style={{ width: size, height: size, fontSize: size * 0.36 }}>
+    <div aria-label={name} className={cn('avatar avatar-initials grid shrink-0 place-items-center rounded-full font-bold', bgs[hue], className)} style={sizeVar}>
       {initials(name)}
     </div>
   )
 }
 
+// for lists that have nothing to show
 export function EmptyState({ icon: Icon = Building2, title, description, action }: { icon?: LucideIcon; title: string; description?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
@@ -131,6 +137,7 @@ export const Td = ({ children, className, ...rest }: React.TdHTMLAttributes<HTML
 )
 
 export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: React.ReactNode }[]; className?: string }) {
+  const id = React.useId() // two of these can be on one page
   return (
     <div role="tablist" className={cn('inline-flex rounded-xl border border-line surface-2 p-1', className)}>
       {options.map((o) => (
@@ -141,7 +148,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           onClick={() => onChange(o.value)}
           className={cn('relative rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors', value === o.value ? 'text-fg' : 'text-muted hover:text-fg')}
         >
-          {value === o.value && <motion.span layoutId={`seg-${options.map((x) => x.value).join('')}`} className="absolute inset-0 rounded-lg surface shadow-sm" transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} />}
+          {value === o.value && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-lg surface shadow-sm" transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} />}
           <span className="relative z-10 inline-flex items-center gap-1.5">{o.label}</span>
         </button>
       ))}
@@ -149,6 +156,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
   )
 }
 
+// value is 0 to 100
 export function Progress({ value, className, tone = 'gold' }: { value: number; className?: string; tone?: 'gold' | 'teal' | 'navy' }) {
   const c = { gold: 'bg-gold-400', teal: 'bg-teal-500', navy: 'bg-navy-700 dark:bg-navy-300' }[tone]
   return (

@@ -8,23 +8,25 @@ import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/misc'
 import { cn, timeAgo } from '@/lib/utils'
 import { ROLE_LABEL } from '@/config/nav'
+import './shared.css'
 
 export function Logo({ light, className }: { light?: boolean; className?: string }) {
   return (
-    <Link to="/" className={cn('group flex items-center gap-2.5', className)} aria-label="EstateVerse home">
-      <svg viewBox="0 0 40 40" className="size-9 shrink-0" aria-hidden>
-        <rect width="40" height="40" rx="11" className={light ? 'fill-white/10' : 'fill-navy-900 dark:fill-white/10'} />
+    <Link to="/" className={cn('group logo-estateverse-home-link', className)} aria-label="EstateVerse home">
+      <svg viewBox="0 0 40 40" className="logo-icon" aria-hidden>
+        <rect width="40" height="40" rx="11" className={light ? 'logo-box-on' : 'logo-box-off'} />
         <path d="M10 28V18l10-7 10 7v10" fill="none" stroke="#cfa452" strokeWidth="2.4" strokeLinejoin="round" />
         <path d="M16 28v-6h8v6" fill="none" stroke="#cfa452" strokeWidth="2.4" strokeLinejoin="round" />
         <circle cx="20" cy="17.5" r="1.8" fill="#8ec4bd" />
       </svg>
-      <span className={cn('font-display text-[21px] font-semibold tracking-tight', light ? 'text-white' : 'text-fg')}>
-        Estate<span className="text-gold-500 italic">Verse</span>
+      <span className={cn('font-display logo-estate-label', light ? 'logo-estate-label-on' : 'logo-estate-label-off')}>
+        Estate<span className="logo-verse-label">Verse</span>
       </span>
     </Link>
   )
 }
 
+// light / dark switch
 export function ThemeToggle({ className, light }: { className?: string; light?: boolean }) {
   const theme = useStore((s) => s.theme)
   const toggle = useStore((s) => s.toggleTheme)
@@ -39,6 +41,7 @@ export function ThemeToggle({ className, light }: { className?: string; light?: 
   )
 }
 
+// bell icon with unread count
 export function NotificationBell({ light }: { light?: boolean }) {
   const user = useCurrentUser()
   const all = useStore((s) => s.notifications)
@@ -56,44 +59,44 @@ export function NotificationBell({ light }: { light?: boolean }) {
         <Button variant={light ? 'glass' : 'ghost'} size="icon" className="relative" aria-label={`Notifications, ${unread} unread`}>
           <Bell className="size-[18px]" />
           {unread > 0 && (
-            <motion.span key={unread} initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-navy-950 ring-2 ring-[var(--surface)]">
+            <motion.span key={unread} initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="notification-bell-badge">
               {unread > 9 ? '9+' : unread}
             </motion.span>
           )}
         </Button>
       </DM.Trigger>
       <DM.Portal>
-        <DM.Content align="end" sideOffset={8} className="z-50 w-[min(92vw,380px)] overflow-hidden rounded-2xl border border-line surface text-fg shadow-[var(--shadow-lift)]">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="text-sm font-bold">Notifications</p>
-            <button onClick={markAll} className="flex items-center gap-1 text-xs font-semibold text-gold-600 hover:underline dark:text-gold-300">
+        <DM.Content align="end" sideOffset={8} className="notification-bell-menu">
+          <div className="notification-bell-notifications-row">
+            <p className="shared-text">Notifications</p>
+            <button onClick={markAll} className="notification-bell-mark-all-read-btn">
               <CheckCheck className="size-3.5" /> Mark all read
             </button>
           </div>
-          <div className="max-h-[380px] overflow-y-auto scrollbar-thin">
-            {mine.length === 0 && <p className="px-4 py-10 text-center text-sm text-muted">You're all caught up.</p>}
+          <div className="notification-bell-scroll">
+            {mine.length === 0 && <p className="notification-bell-youre-all-caught-note">You're all caught up.</p>}
             {mine.slice(0, 8).map((n) => (
-              <div key={n.id} className={cn('group flex gap-3 border-b border-line px-4 py-3 transition hover:bg-[var(--surface-2)]', !n.read && 'bg-gold-50/60 dark:bg-gold-500/5')}>
-                <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-gold-400')} />
+              <div key={n.id} className={cn('group notification-bell-row', !n.read && 'notification-bell-row-on')}>
+                <span className={cn('notification-bell-label', n.read ? 'notification-bell-label-on' : 'notification-bell-label-off')} />
                 <button
-                  className="min-w-0 flex-1 text-left"
+                  className="notification-bell-btn"
                   onClick={() => {
                     markRead(n.id)
                     setOpen(false)
                     if (n.link) nav(n.link)
                   }}
                 >
-                  <p className="text-[13px] font-bold">{n.title}</p>
-                  <p className="line-clamp-2 text-xs text-muted">{n.body}</p>
-                  <p className="mt-1 text-[11px] text-muted">{timeAgo(n.at)}</p>
+                  <p className="notification-bell-text">{n.title}</p>
+                  <p className="notification-bell-note">{n.body}</p>
+                  <p className="notification-bell-note-2">{timeAgo(n.at)}</p>
                 </button>
-                <button aria-label="Delete notification" onClick={() => del(n.id)} className="opacity-0 transition group-hover:opacity-100 focus:opacity-100">
-                  <Trash2 className="size-3.5 text-muted hover:text-red-500" />
+                <button aria-label="Delete notification" onClick={() => del(n.id)} className="notification-bell-delete-notification-btn">
+                  <Trash2 className="notification-bell-trash2-icon" />
                 </button>
               </div>
             ))}
           </div>
-          <Link to="/dashboard/notifications" onClick={() => setOpen(false)} className="block py-2.5 text-center text-xs font-bold text-fg hover:bg-[var(--surface-2)]">
+          <Link to="/dashboard/notifications" onClick={() => setOpen(false)} className="notification-bell-view-all-notifications-link">
             View all notifications
           </Link>
         </DM.Content>
@@ -102,6 +105,7 @@ export function NotificationBell({ light }: { light?: boolean }) {
   )
 }
 
+// avatar menu in the header
 export function UserMenu({ light }: { light?: boolean }) {
   const user = useCurrentUser()
   const logout = useStore((s) => s.logout)
@@ -111,24 +115,24 @@ export function UserMenu({ light }: { light?: boolean }) {
   return (
     <DM.Root>
       <DM.Trigger asChild>
-        <button className={cn('flex items-center gap-2 rounded-full p-0.5 pr-2 transition', light ? 'hover:bg-white/10' : 'hover:bg-[var(--surface-2)]')} aria-label="Account menu">
+        <button className={cn('user-menu-account-menu-btn', light ? 'user-menu-account-menu-btn-on' : 'user-menu-account-menu-btn-off')} aria-label="Account menu">
           <Avatar name={user.name} src={user.avatar} size={34} />
-          <span className={cn('hidden text-left text-[13px] leading-tight lg:block', light && 'text-white')}>
-            <span className="block font-bold">{user.name.split(' ')[0]}</span>
-            <span className={cn('block text-[11px]', light ? 'text-white/70' : 'text-muted')}>{ROLE_LABEL[user.role]}</span>
+          <span className={cn('user-menu-label', light && 'user-menu-label-on')}>
+            <span className="user-menu-label-2">{user.name.split(' ')[0]}</span>
+            <span className={cn('user-menu-label-3', light ? 'user-menu-label-3-on' : 'user-menu-label-3-off')}>{ROLE_LABEL[user.role]}</span>
           </span>
         </button>
       </DM.Trigger>
       <DM.Portal>
-        <DM.Content align="end" sideOffset={8} className="z-50 w-60 rounded-2xl border border-line surface p-1.5 text-fg shadow-[var(--shadow-lift)]">
-          <div className="px-2.5 py-2">
-            <p className="text-sm font-bold">{user.name}</p>
-            <p className="truncate text-xs text-muted">{user.email}</p>
+        <DM.Content align="end" sideOffset={8} className="user-menu">
+          <div className="user-menu-box">
+            <p className="shared-text">{user.name}</p>
+            <p className="user-menu-note">{user.email}</p>
           </div>
-          <DM.Separator className="my-1 h-px bg-[var(--border)]" />
+          <DM.Separator className="user-menu-box-2" />
           <DM.Item className={item} onSelect={() => nav('/dashboard')}><LayoutDashboard className="size-4" /> Dashboard</DM.Item>
           <DM.Item className={item} onSelect={() => nav('/dashboard/profile')}><UserCog className="size-4" /> Profile settings</DM.Item>
-          <DM.Separator className="my-1 h-px bg-[var(--border)]" />
+          <DM.Separator className="user-menu-box-2" />
           <DM.Item className={cn(item, 'text-red-600 dark:text-red-400')} onSelect={() => { logout(); nav('/login') }}><LogOut className="size-4" /> Sign out</DM.Item>
         </DM.Content>
       </DM.Portal>

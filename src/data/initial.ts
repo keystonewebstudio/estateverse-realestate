@@ -2,15 +2,8 @@ import type { Property, SystemConfig, User } from '@/types'
 import { LEAD_PAINT_YEAR } from '@/types'
 import { seedProperties } from './seed'
 
-/**
- * CLEAN START. EstateVerse ships with a single platform administrator and no other data.
- * Every agent, seller, buyer, listing, lead, offer and document is created by real use of the app,
- * in the order it happens in a US brokerage:
- *   Admin → Agent registers (license) → Admin verifies → Seller lists → Admin approves → Buyer searches,
- *   signs a buyer agreement, tours, offers → Seller/Agent negotiate → Closing tracker → Sold.
- *
- * Password "Admin@1234" is stored only as a salted PBKDF2-SHA-256 hash (100,000 iterations).
- */
+// the app starts with only one admin account
+// everything else is created by using the app
 export const ADMIN_EMAIL = 'admin@estateverse.com'
 export const ADMIN_PASSWORD = 'Admin@1234'
 
@@ -26,7 +19,7 @@ export const initialConfig: SystemConfig = {
   allowRegistrations: true, requireListingApproval: true, maintenanceBanner: false, aiAgentsEnabled: true, maxUploadMb: 10, demoLatencyMs: 900,
 }
 
-/** 18 starter listings (14 for sale, 4 rentals) across US metros, optionally imported by the admin. */
+// 18 sample listings, admin can import them
 const STARTER_IDS = ['p_001', 'p_002', 'p_004', 'p_006', 'p_007', 'p_009', 'p_010', 'p_011', 'p_012', 'p_015', 'p_017', 'p_020', 'p_022', 'p_023', 'p_025', 'p_026', 'p_028', 'p_030']
 
 export function starterListings(sellerId: string, agentId: string): Property[] {

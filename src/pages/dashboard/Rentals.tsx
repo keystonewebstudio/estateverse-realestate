@@ -13,21 +13,25 @@ import { SmartImage } from '@/components/ui/SmartImage'
 import { report } from '@/lib/feedback'
 import { addDays, cn, formatDate, formatDateTime, formatUSD, isoDate } from '@/lib/utils'
 import type { Lease, MaintenanceRequest, MaintenanceStatus, RentPayment } from '@/types'
+import './Rentals.css'
 
 const rentTone = (s: RentPayment['status']) => (s === 'Paid' ? 'green' : s === 'Late' ? 'red' : 'amber')
 const mTone = (s: MaintenanceStatus) => (s === 'Resolved' ? 'green' : s === 'In Progress' ? 'blue' : 'amber')
 const leaseTone = (s: Lease['status']) => (s === 'Active' ? 'green' : s === 'Upcoming' ? 'blue' : 'neutral')
 
+// keep the rent schedule up to date when page opens
 function useSyncRent() {
   const sync = useStore((s) => s.syncRentSchedule)
   useEffect(() => { sync() }, [sync])
 }
 
+// rent history, latest due date on top
 function RentLedger({ payments, canPay, payLabel }: { payments: RentPayment[]; canPay: boolean; payLabel: string }) {
   const record = useStore((s) => s.recordRentPayment)
   const [method, setMethod] = useState('ACH transfer')
   const [payId, setPayId] = useState<string | null>(null)
   const sorted = [...payments].sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+  if (!sorted.length) return <p className="rent-ledger-rent-records-yet-note">No rent records yet; the first record appears when the lease starts.</p>
   return (
     <>
       <Table>
@@ -43,7 +47,6 @@ function RentLedger({ payments, canPay, payLabel }: { payments: RentPayment[]; c
               <Td className="text-right">{p.status !== 'Paid' && canPay && <Button size="sm" variant="outline" onClick={() => setPayId(p.id)}>{payLabel}</Button>}</Td>
             </tr>
           ))}
-          {sorted.length === 0 && <tr><Td colSpan={6} className="text-center text-sm text-muted">No rent records yet; the first record appears when the lease starts.</Td></tr>}
         </tbody>
       </Table>
       <Dialog open={!!payId} onOpenChange={(v) => !v && setPayId(null)} title={payLabel} description="Simulated: no money is moved and no payment provider is contacted."
@@ -66,16 +69,16 @@ function MaintenanceList({ items, landlord }: { items: MaintenanceRequest[]; lan
     <>
       <ul>
         {items.map((m) => (
-          <li key={m.id} className="border-b border-line px-5 py-4 last:border-0">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+          <li key={m.id} className="maintenance-list-opened-item">
+            <div className="maintenance-list-opened-group">
               <div>
                 <p className="font-bold">{m.title} <Badge tone={m.priority === 'Urgent' ? 'red' : m.priority === 'Medium' ? 'amber' : 'neutral'}>{m.priority}</Badge></p>
-                <p className="text-xs text-muted">{m.category} · {props.find((p) => p.id === m.propertyId)?.title} · {landlord ? `Tenant: ${users.find((u) => u.id === m.tenantId)?.name}` : ''} · opened {formatDate(m.createdAt)}</p>
-                <p className="mt-1 text-sm">{m.description}</p>
+                <p className="rentals-note">{m.category} · {props.find((p) => p.id === m.propertyId)?.title} · {landlord ? `Tenant: ${users.find((u) => u.id === m.tenantId)?.name}` : ''} · opened {formatDate(m.createdAt)}</p>
+                <p className="maintenance-list-text">{m.description}</p>
               </div>
-              <div className="flex items-center gap-2"><Badge tone={mTone(m.status)}>{m.status}</Badge>{landlord && m.status !== 'Resolved' && <Button size="sm" variant="outline" onClick={() => { setEdit(m); setStatus(m.status === 'Open' ? 'In Progress' : 'Resolved'); setNote('') }}>Update</Button>}</div>
+              <div className="rentals-row"><Badge tone={mTone(m.status)}>{m.status}</Badge>{landlord && m.status !== 'Resolved' && <Button size="sm" variant="outline" onClick={() => { setEdit(m); setStatus(m.status === 'Open' ? 'In Progress' : 'Resolved'); setNote('') }}>Update</Button>}</div>
             </div>
-            <ol className="mt-2 space-y-1 border-l-2 border-line pl-3 text-xs">
+            <ol className="maintenance-list">
               {m.updates.map((u) => <li key={u.id}><b>{u.status}</b> · {u.by} · {formatDateTime(u.at)}: <span className="text-muted">{u.note}</span></li>)}
             </ol>
           </li>
@@ -92,7 +95,7 @@ function MaintenanceList({ items, landlord }: { items: MaintenanceRequest[]; lan
   )
 }
 
-/* =================== LANDLORD =================== */
+// landlord
 export function LandlordRentals() {
   useSyncRent()
   const user = useCurrentUser()!
@@ -111,9 +114,9 @@ export function LandlordRentals() {
   const [endId, setEndId] = useState<string | null>(null)
   const maint = [...mAll].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const apps = [...appsAll].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-  // a lease needs an approved rental that is free now, or rented now with a later start date (renewal)
+  // rentals that can get a lease
   const rentals = managedProperties.filter((p) => p.listingType === 'rent' && (p.status === 'Active' || p.status === 'Rented'))
-  // suggestions are limited to people already in contact about your rentals; anyone else is entered by exact email
+  // suggest only people already in contact
   const clientIds = useMemo(() => clientBuyerIds(db, user), [db, user])
   const tenants = users.filter((u) => u.active && clientIds.has(u.id))
   const [f, setF] = useState({ propertyId: '', tenantEmail: '', startDate: isoDate(addDays(7)), endDate: isoDate(addDays(372)), monthlyRent: '', deposit: '', dueDay: '1' })
@@ -126,7 +129,7 @@ export function LandlordRentals() {
   return (
     <div>
       <PageHeader eyebrow="Property management" title="Rentals" description={user.role === 'agent' ? 'Applications, leases, rent and maintenance for the rentals assigned to you.' : 'Leases, rent ledger, tenant maintenance requests and rental applications for your rental properties.'} actions={<Button onClick={() => { setF({ ...f, propertyId: rentals[0]?.id ?? '', tenantEmail: '', monthlyRent: String(rentals[0]?.price ?? ''), deposit: String(rentals[0]?.rental?.deposit ?? rentals[0]?.price ?? '') }); setOpen(true) }}><Plus /> New lease</Button>} />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="landlord-rentals-grid">
         <StatCard label="Active leases" value={leases.filter((l) => l.status === 'Active').length} icon={KeyRound} />
         <StatCard label="Rent collected (this month)" value={formatUSD(collected)} icon={Receipt} tone="teal" delay={0.05} />
         <StatCard label="Overdue payments" value={payments.filter((p) => p.status === 'Late').length} icon={XCircle} tone="gold" delay={0.1} />
@@ -136,17 +139,17 @@ export function LandlordRentals() {
 
       {tab === 'leases' && (
         leases.length === 0 ? <Card><EmptyState icon={FileSignature} title="No leases yet" description="Create a lease for one of your rental properties, or approve a rental application." /></Card> : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="landlord-rentals-grid-2">
             {leases.map((l) => {
               const p = props.find((x) => x.id === l.propertyId)
               const t = users.find((u) => u.id === l.tenantId)
               return (
-                <Card key={l.id} className="flex gap-4 p-4">
-                  <SmartImage src={p?.images[0]} alt={p?.title ?? ''} className="h-24 w-28 shrink-0 rounded-xl" />
-                  <div className="min-w-0 flex-1 text-sm">
-                    <div className="flex items-start justify-between gap-2"><Link to={`/property/${l.propertyId}`} className="font-bold hover:underline">{p?.title}</Link><Badge tone={leaseTone(l.status)}>{l.status}</Badge></div>
-                    <p className="mt-1 flex items-center gap-2"><Avatar name={t?.name ?? '?'} size={22} /> {t?.name} · {t?.email}</p>
-                    <p className="mt-1 text-xs text-muted">{formatDate(l.startDate)} – {formatDate(l.endDate)} · {formatUSD(l.monthlyRent)}/mo · deposit {formatUSD(l.deposit)} · due day {l.dueDay}</p>
+                <Card key={l.id} className="landlord-rentals-mo-deposit-card">
+                  <SmartImage src={p?.images[0]} alt={p?.title ?? ''} className="landlord-rentals-image" />
+                  <div className="landlord-rentals-mo-deposit-box">
+                    <div className="rentals-row-2"><Link to={`/property/${l.propertyId}`} className="landlord-rentals-link">{p?.title}</Link><Badge tone={leaseTone(l.status)}>{l.status}</Badge></div>
+                    <p className="landlord-rentals-text"><Avatar name={t?.name ?? '?'} size={22} /> {t?.name} · {t?.email}</p>
+                    <p className="landlord-rentals-mo-deposit-note">{formatDate(l.startDate)} – {formatDate(l.endDate)} · {formatUSD(l.monthlyRent)}/mo · deposit {formatUSD(l.deposit)} · due day {l.dueDay}</p>
                     {user.role !== 'agent' && (l.status === 'Active' || l.status === 'Upcoming') && <Button size="sm" variant="ghost" className="mt-2 text-red-600" onClick={() => setEndId(l.id)}>End lease</Button>}
                   </div>
                 </Card>
@@ -166,15 +169,15 @@ export function LandlordRentals() {
               const ratio = p ? p.price / a.monthlyIncome : 0
               return (
                 <Card key={a.id} className="p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="landlord-rentals-income-group">
                     <div className="text-sm">
                       <p className="font-bold">{ap?.name} → {p?.title}</p>
-                      <p className="text-xs text-muted">Income {formatUSD(a.monthlyIncome)}/mo · rent-to-income {(ratio * 100).toFixed(0)}% · {a.occupants} occupant(s) · pets: {a.hasPets ? 'yes' : 'no'} · employer {a.employer || '—'} · move-in {formatDate(a.moveInDate)}</p>
+                      <p className="rentals-note">Income {formatUSD(a.monthlyIncome)}/mo · rent-to-income {(ratio * 100).toFixed(0)}% · {a.occupants} occupant(s) · pets: {a.hasPets ? 'yes' : 'no'} · employer {a.employer || '—'} · move-in {formatDate(a.moveInDate)}</p>
                       {a.message && <p className="mt-1">“{a.message}”</p>}
                     </div>
                     <Badge tone={a.status === 'Approved' ? 'green' : a.status === 'Submitted' ? 'amber' : 'neutral'}>{a.status}</Badge>
                   </div>
-                  {a.status === 'Submitted' && <div className="mt-3 flex gap-2"><Button size="sm" variant="teal" onClick={() => report(decide(a.id, true))}><CheckCircle2 /> Approve & create lease</Button><Button size="sm" variant="ghost" className="text-red-600" onClick={() => report(decide(a.id, false))}>Decline</Button></div>}
+                  {a.status === 'Submitted' && <div className="landlord-rentals-row"><Button size="sm" variant="teal" onClick={() => report(decide(a.id, true))}><CheckCircle2 /> Approve & create lease</Button><Button size="sm" variant="ghost" className="text-red-600" onClick={() => report(decide(a.id, false))}>Decline</Button></div>}
                 </Card>
               )
             })}
@@ -183,9 +186,9 @@ export function LandlordRentals() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen} title="Create lease" description="Links a registered tenant to one of your rental properties and starts the rent ledger." size="lg"
-        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={saveLease}>Create lease</Button></>}>
-        {rentals.length === 0 ? <p className="text-sm text-muted">No approved rental is available. A rental must be live (or already rented, for a renewal) before a lease can be created.</p> : (
-          <div className="grid gap-4 sm:grid-cols-2">
+        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={saveLease} disabled={!rentals.length}>Create lease</Button></>}>
+        {rentals.length === 0 ? <p className="landlord-rentals-approved-rental-available-note">No approved rental is available. A rental must be live (or already rented, for a renewal) before a lease can be created.</p> : (
+          <div className="rentals-grid">
             <Field label="Rental property" className="sm:col-span-2"><Select value={f.propertyId} onChange={(e) => { const p = rentals.find((x) => x.id === e.target.value); setF({ ...f, propertyId: e.target.value, monthlyRent: String(p?.price ?? ''), deposit: String(p?.rental?.deposit ?? p?.price ?? '') }) }}>{rentals.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.status})</option>)}</Select></Field>
 <Field label="Tenant's account email" hint="Applicants and people who contacted you are suggested" htmlFor="tenant-email" className="sm:col-span-2"><Input id="tenant-email" type="email" list="tenant-emails" value={f.tenantEmail} onChange={(e) => setF({ ...f, tenantEmail: e.target.value })} placeholder="tenant@email.com" /><datalist id="tenant-emails">{tenants.map((t) => <option key={t.id} value={t.email}>{t.name}</option>)}</datalist></Field>
             <Field label="Start date"><Input type="date" value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} /></Field>
@@ -201,7 +204,7 @@ export function LandlordRentals() {
   )
 }
 
-/* =================== TENANT =================== */
+// tenant
 export function TenantRental() {
   useSyncRent()
   const user = useCurrentUser()!
@@ -225,37 +228,37 @@ export function TenantRental() {
       {!active ? (
         <Card className="mb-6"><EmptyState icon={Home} title="No active lease" description="Apply for a rental from any 'For Rent' listing; once a landlord approves, your lease appears here." action={<Link to="/rent"><Button>Browse rentals</Button></Link>} /></Card>
       ) : (
-        <Card className="mb-6 flex flex-col gap-5 p-5 md:flex-row">
-          <SmartImage src={p?.images[0]} alt={p?.title ?? ''} className="h-40 w-full shrink-0 rounded-xl md:w-64" />
-          <div className="flex-1 text-sm">
-            <div className="flex items-start justify-between gap-2"><Link to={`/property/${active.propertyId}`} className="font-display text-2xl font-semibold hover:underline">{p?.title}</Link><Badge tone={leaseTone(active.status)}>{active.status} lease</Badge></div>
+        <Card className="tenant-rental-landlord-card">
+          <SmartImage src={p?.images[0]} alt={p?.title ?? ''} className="tenant-rental-image" />
+          <div className="tenant-rental-landlord-box">
+            <div className="rentals-row-2"><Link to={`/property/${active.propertyId}`} className="font-display tenant-rental-link">{p?.title}</Link><Badge tone={leaseTone(active.status)}>{active.status} lease</Badge></div>
             <p className="text-muted">{p?.address}, {p?.city}, {p?.state} {p?.zip}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[['Monthly rent', formatUSD(active.monthlyRent)], ['Deposit', formatUSD(active.deposit)], ['Term', `${formatDate(active.startDate)} – ${formatDate(active.endDate)}`], ['Rent due', `Day ${active.dueDay} of each month`]].map(([k, v]) => <div key={k} className="rounded-xl surface-2 p-3"><p className="text-[11px] text-muted">{k}</p><p className="font-semibold">{v}</p></div>)}
+            <div className="tenant-rental-grid">
+              {[['Monthly rent', formatUSD(active.monthlyRent)], ['Deposit', formatUSD(active.deposit)], ['Term', `${formatDate(active.startDate)} – ${formatDate(active.endDate)}`], ['Rent due', `Day ${active.dueDay} of each month`]].map(([k, v]) => <div key={k} className="tenant-rental-box"><p className="tenant-rental-note">{k}</p><p className="font-semibold">{v}</p></div>)}
             </div>
-            <p className="mt-3 flex items-center gap-2 text-xs text-muted"><Building2 className="size-3.5" /> Landlord: {landlord?.name} · {landlord?.phone}</p>
+            <p className="tenant-rental-landlord-note"><Building2 className="size-3.5" /> Landlord: {landlord?.name} · {landlord?.phone}</p>
           </div>
         </Card>
       )}
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="tenant-rental-grid-2">
         <Card><CardHeader title="Rent records" description="'Pay rent' records a simulated payment" /><RentLedger payments={payments} canPay={!!active} payLabel="Pay rent (demo)" /></Card>
         <Card><CardHeader title="Maintenance requests" /><MaintenanceList items={maint} landlord={false} /></Card>
       </div>
       <Card className="mt-6">
         <CardHeader title="Rental applications" />
-        {apps.length === 0 ? <p className="p-5 text-sm text-muted">No applications yet.</p> : (
-          <ul>{apps.map((a) => { const ap = props.find((x) => x.id === a.propertyId); return <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm last:border-0"><div><Link to={`/property/${a.propertyId}`} className="font-semibold hover:underline">{ap?.title}</Link><p className="text-xs text-muted">Submitted {formatDate(a.createdAt)} · move-in {formatDate(a.moveInDate)}</p></div><div className="flex items-center gap-2"><Badge tone={a.status === 'Approved' ? 'green' : a.status === 'Submitted' ? 'amber' : 'neutral'}>{a.status}</Badge>{a.status === 'Submitted' && <Button size="sm" variant="ghost" onClick={() => report(withdraw(a.id))}>Withdraw</Button>}</div></li> })}</ul>
+        {apps.length === 0 ? <p className="tenant-rental-applications-yet-note">No applications yet.</p> : (
+          <ul>{apps.map((a) => { const ap = props.find((x) => x.id === a.propertyId); return <li key={a.id} className="tenant-rental-submitted-item"><div><Link to={`/property/${a.propertyId}`} className="tenant-rental-link-2">{ap?.title}</Link><p className="rentals-note">Submitted {formatDate(a.createdAt)} · move-in {formatDate(a.moveInDate)}</p></div><div className="rentals-row"><Badge tone={a.status === 'Approved' ? 'green' : a.status === 'Submitted' ? 'amber' : 'neutral'}>{a.status}</Badge>{a.status === 'Submitted' && <Button size="sm" variant="ghost" onClick={() => report(withdraw(a.id))}>Withdraw</Button>}</div></li> })}</ul>
         )}
       </Card>
       <Dialog open={open} onOpenChange={setOpen} title="New maintenance request" description={p?.title}
         footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => { if (report(createM(m), 'Request submitted', 'Your landlord was notified.')) { setOpen(false); setM({ ...m, title: '', description: '' }) } }}>Submit request</Button></>}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rentals-grid">
           <Field label="Title" className="sm:col-span-2"><Input value={m.title} onChange={(e) => setM({ ...m, title: e.target.value })} placeholder="e.g. Bathroom faucet leaking" /></Field>
           <Field label="Category"><Select value={m.category} onChange={(e) => setM({ ...m, category: e.target.value as typeof m.category })}>{['Plumbing', 'Electrical', 'HVAC', 'Appliance', 'Structural', 'Pest Control', 'Other'].map((c) => <option key={c}>{c}</option>)}</Select></Field>
           <Field label="Priority"><Select value={m.priority} onChange={(e) => setM({ ...m, priority: e.target.value as typeof m.priority })}><option>Low</option><option>Medium</option><option>Urgent</option></Select></Field>
           <Field label="Description" className="sm:col-span-2"><Textarea value={m.description} onChange={(e) => setM({ ...m, description: e.target.value })} /></Field>
         </div>
-        <p className={cn('mt-3 text-xs text-muted')}>For emergencies (gas leak, fire, flooding) call 911 or your utility provider first.</p>
+        <p className={cn('tenant-rental-emergencies-gas-leak-note')}>For emergencies (gas leak, fire, flooding) call 911 or your utility provider first.</p>
       </Dialog>
     </div>
   )

@@ -5,10 +5,7 @@ import type {
 import { gallery } from './images'
 import { addDays, daysAgoIso, isoDate } from '@/lib/utils'
 
-/* ---------------- USERS ----------------
- * All demo accounts use the password "Demo@1234". Only salted PBKDF2-SHA-256 hashes are stored
- * (precomputed with 100,000 iterations); the plaintext is shown on the login page for evaluators only.
- */
+// sample users (password Demo@1234, saved as hash)
 export const DEMO_PASSWORD = 'Demo@1234'
 const H: Record<string, [string, string]> = {"u_buyer": ["02ded06849934dafe447a4105e6c2d9a", "e6df0bbe99e471b5a62eca2510fbcf7f9da75b75b1a7c6ea945ce3bb409cf087"], "u_seller": ["a9c71e9a76ebef0c0862bd8f4caf13c9", "d90800dc4e18293f4c962bf03acd3b09a46e161d8efa13563854b4fcc08eddcf"], "u_agent": ["0af52c8091e0c966a92398ffc3c8a1cf", "64447ee81851fa90fb9c87b9908a68d3684ab7e74c92e61bce2601f9344e48d5"], "u_admin": ["2718e1d181558eced0bd6563117d5a23", "b50d9a360c06c2c9bf7a2b3aea763d09d8ebaab35d21a1fe3f4b022c2ebc6b5d"], "u_agent2": ["e42a113acfe7ca7df904266019e6e274", "ef708247b01f4352cb89a4aa8ab055a3e3dc194131d3bec30c6e0961b0e6e9f1"], "u_agent3": ["ee3fd8a1de8109de3896d5610a6d00a7", "28433551ce898ae6584b557bb4da8879fbf3856e09850de1365fcb4cb416c7ca"], "u_agent4": ["baab2c32305e66a76cb3c38a67bc6421", "4963381939504a1390a60be0035b997d9cdd27a551a6eb70d29e10d85b9ae265"], "u_agent5": ["a317f6eb999fea1c903292a84fde6b6c", "075d149cbdc8fac111ac5b2c0c67990ccc19f23dbd159bb92377a4b783cb7dc5"], "u_seller2": ["c00a97c9b78d332b58d8a11d673f18d9", "8bb850ec8d706bf54b362433fe7da59826b0231ba5c607a356043bff2d9f1d00"], "u_seller3": ["21f52324a4d1f56bd6479da6db8d9b94", "d2aff4b9963826a3217c9181fa345becaafec1da89949bd3eab3f7d6626bb2b4"], "u_buyer2": ["5735abc57ba035bd2c445443e5d3f1c5", "f3ae0fb3ecbd31ce493b7da7c493debf5a35116913548bc1f9848492e9303a13"], "u_buyer3": ["99f53748974cbd265db5d474f1a1e122", "32d918eca7f3aaadd7ef12ba7eae3b15ce51248b94acfc29ad182379b3daae83"], "u_buyer4": ["76e1c334efdba876fbcf44800e91ced4", "0624b94791bf9368cd42aa8443ad0b1d68d1f7b06bebd2594a89f52e4efd0de7"]}
 const baseUser = { active: true, verified: true }
@@ -30,7 +27,7 @@ export const seedUsers: User[] = [
   { ...baseUser, ...cred('u_buyer4'), id: 'u_buyer4', name: 'Kevin O\'Connor', email: 'kevin.o@example.com', role: 'buyer', phone: '(617) 555-0179', city: 'Boston', state: 'MA', createdAt: daysAgoIso(30), active: false },
 ]
 
-/* ---------------- PROPERTIES ---------------- */
+// properties
 type Row = [
   title: string, cat: PropertyCategory, type: 'sale' | 'rent', price: number, street: string, city: string, state: string, zip: string,
   lat: number, lng: number, beds: number, baths: number, sqft: number, lot: number, year: number, garage: number, amenities: string[], hoa: number | undefined,
@@ -99,7 +96,7 @@ export const seedProperties: Property[] = rows.map((r, i) => {
   }
 })
 
-/* ---------------- LEADS ---------------- */
+// leads
 const lead = (
   id: string, name: string, email: string, phone: string, source: Lead['source'], budget: number, intent: Lead['intent'], city: string,
   timeline: Lead['timeline'], pre: boolean, stage: Lead['stage'], priority: Lead['priority'], score: number, agentId: string, propertyId: string | undefined, days: number, closedValue?: number,
@@ -127,7 +124,7 @@ export const seedLeads: Lead[] = [
   lead('l_14', 'Ethan Rivera', 'ethan.r@example.com', '(512) 555-0136', 'Website', 1200000, 'Buy', 'Austin', 'Immediately', true, 'Offer', 'High', 87, 'u_agent4', 'p_023', 22),
 ]
 
-/* ---------------- APPOINTMENTS ---------------- */
+// appointments
 export const seedAppointments: Appointment[] = [
   { id: 'a_01', propertyId: 'p_001', buyerId: 'u_buyer', agentId: 'u_agent2', date: isoDate(addDays(2)), time: '10:00', status: 'Confirmed', note: 'Would like to see the pool area and garage.', createdAt: daysAgoIso(3) },
   { id: 'a_02', propertyId: 'p_005', buyerId: 'u_buyer2', agentId: 'u_agent', date: isoDate(addDays(1)), time: '14:00', status: 'Confirmed', createdAt: daysAgoIso(4) },
@@ -137,7 +134,7 @@ export const seedAppointments: Appointment[] = [
   { id: 'a_06', propertyId: 'p_023', buyerId: 'u_buyer', agentId: 'u_agent4', date: isoDate(addDays(-2)), time: '09:00', status: 'Cancelled', createdAt: daysAgoIso(7) },
 ]
 
-/* ---------------- OFFERS ---------------- */
+// offers
 export const seedOffers: Offer[] = [
   {
     id: 'o_01', propertyId: 'p_001', buyerId: 'u_buyer', sellerId: 'u_seller', agentId: 'u_agent2', amount: 695000, counterAmount: 715000,
@@ -170,7 +167,7 @@ export const seedOffers: Offer[] = [
   },
 ]
 
-/* ---------------- DOCUMENTS (hashes are real SHA-256 of the textContent; computed at seed time) ---------------- */
+// documents
 export const seedDocTexts: Array<Omit<DocRecord, 'hash' | 'size' | 'simulatedTx' | 'simulatedBlock' | 'history' | 'status' | 'reviewStatus'>> = [
   {
     id: 'd_01', name: 'Purchase_Agreement_1842_Bayshore.txt', category: 'Purchase Agreements', propertyId: 'p_001', ownerId: 'u_seller', visibleTo: ['seller', 'agent', 'admin', 'buyer'],
@@ -233,7 +230,7 @@ Roof Replaced: 2018`,
   },
 ]
 
-/* ---------------- NOTIFICATIONS ---------------- */
+// notifications
 export const seedNotifications: Notification[] = [
   { id: 'n_01', userId: 'u_buyer', kind: 'counter', title: 'Counter-offer received', body: 'Seller countered your offer on 1842 Bayshore Drive at $715,000.', link: '/dashboard/offers', read: false, at: daysAgoIso(4) },
   { id: 'n_02', userId: 'u_buyer', kind: 'appointment', title: 'Viewing confirmed', body: 'Your viewing at Modern Coastal Residence is confirmed.', link: '/dashboard/appointments', read: false, at: daysAgoIso(2) },
@@ -247,7 +244,7 @@ export const seedNotifications: Notification[] = [
   { id: 'n_10', userId: 'u_admin', kind: 'document', title: 'Document integrity check', body: '5 documents registered with SHA-256 fingerprints.', link: '/dashboard/verification', read: true, at: daysAgoIso(3) },
 ]
 
-/* ---------------- FOLLOW-UPS ---------------- */
+// follow-ups
 export const seedFollowUps: FollowUp[] = [
   { id: 'f_01', leadId: 'l_06', agentId: 'u_agent', title: 'Call Christopher Lane re: counter-offer', channel: 'Call', dueDate: isoDate(addDays(0)), dueTime: '15:00', done: false, createdBy: 'manual' },
   { id: 'f_02', leadId: 'l_03', agentId: 'u_agent', title: 'Send San Diego listings to Sophia', channel: 'Email', dueDate: isoDate(addDays(1)), dueTime: '10:00', done: false, createdBy: 'manual' },
@@ -255,7 +252,7 @@ export const seedFollowUps: FollowUp[] = [
   { id: 'f_04', leadId: 'l_09', agentId: 'u_agent', title: 'Closing gift & review request — Hannah Price', channel: 'Email', dueDate: isoDate(addDays(-5)), dueTime: '09:00', done: true, createdBy: 'manual' },
 ]
 
-/* ---------------- INQUIRIES ---------------- */
+// inquiries
 export const seedInquiries: Inquiry[] = [
   { id: 'i_01', propertyId: 'p_002', fromName: 'Lauren Hughes', fromEmail: 'lauren.h@example.com', message: 'Hi, what are the monthly HOA fees and are pets allowed?', at: daysAgoIso(1), replied: false },
   { id: 'i_02', propertyId: 'p_001', fromName: 'Emily Carter', fromEmail: 'buyer@estateverse.com', fromUserId: 'u_buyer', message: 'Is the pool heated? Also curious about flood insurance costs.', at: daysAgoIso(8), replied: true },
@@ -263,7 +260,7 @@ export const seedInquiries: Inquiry[] = [
   { id: 'i_04', propertyId: 'p_011', fromName: 'Daniel Brooks', fromEmail: 'daniel.b@example.com', fromUserId: 'u_buyer2', message: 'Can we schedule a second showing this weekend?', at: daysAgoIso(2), replied: false },
 ]
 
-/* ---------------- AUDIT + LOGIN ---------------- */
+// audit + login
 const log = (i: number, actorId: string, actorName: string, action: string, target: string, category: AuditLog['category'], severity: AuditLog['severity'] = 'info'): AuditLog =>
   ({ id: `log_${i}`, at: daysAgoIso(i % 9, 8 + (i % 10)), actorId, actorName, action, target, category, severity })
 
@@ -294,8 +291,8 @@ export const seedConfig: SystemConfig = {
   allowRegistrations: true, requireListingApproval: true, maintenanceBanner: false, aiAgentsEnabled: true, maxUploadMb: 10, demoLatencyMs: 900,
 }
 
-/* ---------------- RENTALS ---------------- */
-// Emily Carter (buyer/tenant) currently rents Domain Area Luxury Rental (p_025) from Michael Thompson while she house-hunts.
+// rentals
+// Emily rents p_025 while looking for a house
 const monthStart = (offset: number) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return d }
 export const seedLeases: Lease[] = [
   { id: 'ls_01', propertyId: 'p_025', landlordId: 'u_seller', tenantId: 'u_buyer', startDate: isoDate(monthStart(-5)), endDate: isoDate(addDays(-1, monthStart(7))), monthlyRent: 2650, deposit: 2650, dueDay: 1, status: 'Active', createdAt: daysAgoIso(160) },
@@ -330,14 +327,14 @@ export const seedApplications: RentalApplication[] = [
   { id: 'ra_01', propertyId: 'p_022', applicantId: 'u_buyer3', landlordId: 'u_seller', monthlyIncome: 9800, moveInDate: isoDate(addDays(30)), occupants: 1, hasPets: false, employer: 'Qualcomm', message: 'Relocating for work; excellent rental history.', status: 'Submitted', createdAt: daysAgoIso(2) },
 ]
 
-/* ---------------- OPEN HOUSES ---------------- */
+// open houses
 export const seedOpenHouses: OpenHouse[] = [
   { id: 'oh_01', propertyId: 'p_001', hostId: 'u_agent2', date: isoDate(addDays(3)), start: '13:00', end: '16:00', capacity: 25, attendees: ['u_buyer2'], notes: 'Pool area and guest suite open for viewing.', cancelled: false, createdAt: daysAgoIso(5) },
   { id: 'oh_02', propertyId: 'p_013', hostId: 'u_agent', date: isoDate(addDays(6)), start: '11:00', end: '14:00', capacity: 15, attendees: [], notes: 'Light refreshments served.', cancelled: false, createdAt: daysAgoIso(2) },
   { id: 'oh_03', propertyId: 'p_023', hostId: 'u_seller', date: isoDate(addDays(9)), start: '10:00', end: '12:00', capacity: 20, attendees: ['u_buyer3'], notes: '', cancelled: false, createdAt: daysAgoIso(1) },
 ]
 
-/* ---------------- MESSAGES ---------------- */
+// messages
 export const seedThreads: Thread[] = [
   { id: 't_01', propertyId: 'p_001', participantIds: ['u_buyer', 'u_agent2'], subject: 'Modern Coastal Residence with Pool', createdAt: daysAgoIso(8), updatedAt: daysAgoIso(7) },
   { id: 't_02', propertyId: 'p_025', participantIds: ['u_buyer', 'u_seller'], subject: 'Lease renewal question', createdAt: daysAgoIso(3), updatedAt: daysAgoIso(2) },

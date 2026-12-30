@@ -118,7 +118,7 @@ tests/
 
 ## 5. Features by role
 
-**Public:** homepage, Buy/Rent/All marketplaces (filters, sorting, grid/list/map, suggestions, chips, pagination), property details (gallery and lightbox, specs, HOA, tax, monthly cost, price history, open houses, map, related homes), compare, agents directory, Sell page, AI Assistant, home-finance calculators, About, Contact, 404.
+**Public:** homepage, open houses page, Buy/Rent/All marketplaces (filters, sorting, grid/list/map, suggestions, chips, pagination), property details (gallery and lightbox, specs, HOA, tax, monthly cost, price history, open houses, map, related homes), compare, agents directory, Sell page, AI Assistant, home-finance calculators, About, Contact, 404.
 
 **Authentication:** registration with validation and duplicate-email prevention, simulated email OTP, login, logout, forgot → OTP → reset password, profile and avatar, password change (requires the current password), login history, 8-hour sliding sessions, cross-tab sign-out sync, inactive accounts blocked, role-checked post-login redirect.
 
@@ -167,7 +167,7 @@ Document integrity verification shows a file is unchanged since registration. It
 | Check | Result |
 |---|---|
 | `npm run typecheck` | **0 TypeScript errors** |
-| `npm test` (Vitest) | **78 / 78 passed**: agent assignment and isolation, every notification event, rental and open-house lifecycles, auth, RBAC, state machines, buyer agreements, offer-terms validation, closing tracker (success and failed contingency), agent license verification, lead-paint rules, starter import, erase-to-fresh-install, the full from-zero sequence, assistant understanding (typos, Roman Urdu, follow-ups, calculations, empty data), calculators, CSV/PDF, crypto |
+| `npm test` (Vitest) | **88 / 88 passed**: agent assignment and isolation, every notification event, rental and open-house lifecycles, auth, RBAC, state machines, buyer agreements, offer-terms validation, closing tracker (success and failed contingency), agent license verification, lead-paint rules, starter import, erase-to-fresh-install, the full from-zero sequence, assistant understanding (typos, Roman Urdu, follow-ups, calculations, empty data), calculators, CSV/PDF, crypto |
 | `npm run build` | **Success** |
 | `npm run test:e2e` (Playwright + Chrome) | **81 / 81 passed, 0 console or runtime errors** |
 | `npm run test:e2e:access` (Playwright + Chrome) | **92 / 92 passed, 0 console or runtime errors** |

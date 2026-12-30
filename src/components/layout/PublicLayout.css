@@ -1,0 +1,134 @@
+@reference "../../index.css";
+
+@layer components {
+  /* navbar */
+  .navbar-header {
+    @apply fixed inset-x-0 top-0 z-40 transition-all duration-300;
+  }
+
+  .navbar-header-on {
+    @apply bg-transparent;
+  }
+
+  .navbar-header-off {
+    @apply border-b border-line bg-[var(--surface)]/90 backdrop-blur-xl;
+  }
+
+  .navbar-main-nav {
+    @apply mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 lg:px-8;
+  }
+
+  .navbar-list {
+    @apply hidden items-center gap-0.5 xl:flex;
+  }
+
+  .navbar-link {
+    @apply relative rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors;
+  }
+
+  .navbar-link-on {
+    @apply text-white/80 hover:text-white;
+  }
+
+  .navbar-link-off {
+    @apply text-muted hover:text-fg;
+  }
+
+  .navbar-link-on-2 {
+    @apply text-white;
+  }
+
+  .navbar-link-off-2 {
+    @apply text-fg;
+  }
+
+  .navbar-label {
+    @apply absolute inset-x-3 -bottom-0.5 h-[2px] rounded bg-gold-400;
+  }
+
+  .navbar-row {
+    @apply flex shrink-0 items-center gap-0.5 sm:gap-1.5;
+  }
+
+  .navbar-box {
+    @apply hidden items-center gap-1.5 sm:flex;
+  }
+
+  .navbar-box-2 {
+    @apply overflow-hidden border-t border-line surface xl:hidden;
+  }
+
+  .navbar-list-2 {
+    @apply grid gap-1 px-5 py-4;
+  }
+
+  .navbar-link-2 {
+    @apply block rounded-xl px-3 py-2.5 text-[15px] font-semibold;
+  }
+
+  .navbar-link-2-on {
+    @apply surface-2 text-fg;
+  }
+
+  .navbar-link-2-off {
+    @apply text-muted;
+  }
+
+  .navbar-item {
+    @apply mt-2 grid grid-cols-2 gap-2;
+  }
+
+  /* footer */
+  .footer {
+    @apply mt-24 bg-navy-950 text-white/80;
+  }
+
+  .footer-ai-powered-real-grid {
+    @apply mx-auto grid max-w-7xl gap-12 px-5 py-16 lg:grid-cols-12 lg:px-8;
+  }
+
+  .footer-ai-powered-real-text {
+    @apply mt-4 max-w-sm text-sm leading-relaxed text-white/60;
+  }
+
+  .footer-fifth-avenue-suite-box {
+    @apply mt-6 space-y-2 text-sm;
+  }
+
+  .footer-text {
+    @apply flex items-center gap-2;
+  }
+
+  .footer-map-pin-icon {
+    @apply size-4 text-gold-400;
+  }
+
+  .footer-eyebrow {
+    @apply eyebrow mb-4 text-gold-300;
+  }
+
+  .footer-list {
+    @apply space-y-2.5 text-sm;
+  }
+
+  .footer-link {
+    @apply text-white/70 transition hover:text-white;
+  }
+
+  .footer-estateverse-final-year-box {
+    @apply border-t border-white/10;
+  }
+
+  .footer-estateverse-final-year-stack {
+    @apply mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-white/50 sm:flex-row sm:justify-between lg:px-8;
+  }
+
+  /* public layout */
+  .public-layout-skip-content-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-gold-400 focus:px-3 focus:py-2 focus:text-navy-950;
+  }
+
+  .public-layout-scheduled-maintenance-notice-overlay {
+    @apply fixed inset-x-0 top-[72px] z-30 bg-gold-400 py-1.5 text-center text-xs font-bold text-navy-950;
+  }
+}

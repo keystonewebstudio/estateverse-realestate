@@ -1,0 +1,410 @@
+@reference "../../index.css";
+
+/* chat box height - dashboard and public page pass different values */
+.assistant-chat {
+  height: var(--chat-height);
+}
+
+@layer components {
+  /* used in more than one place on this page */
+  .ai-tools-note {
+    @apply text-[11px] text-muted;
+  }
+
+  .ai-tools-label {
+    @apply text-xs text-muted;
+  }
+
+  .ai-tools-text {
+    @apply flex gap-1.5;
+  }
+
+  .ai-tools-grid {
+    @apply grid gap-6 xl:grid-cols-[1fr_1.1fr];
+  }
+
+  /* assistant chat */
+  .chat-card {
+    @apply flex flex-col overflow-hidden;
+  }
+
+  .chat-estateverse-assistant-row {
+    @apply flex items-center justify-between border-b border-line px-5 py-3;
+  }
+
+  .chat-estateverse-assistant-row-2 {
+    @apply flex items-center gap-3;
+  }
+
+  .chat-icon-box {
+    @apply grid size-9 place-items-center rounded-xl bg-teal-600 text-white;
+  }
+
+  .chat-estateverse-assistant-text {
+    @apply text-sm font-bold;
+  }
+
+  .chat-online-demo-ai-text {
+    @apply flex items-center gap-1 text-[11px] text-emerald-600;
+  }
+
+  .chat-dot {
+    @apply size-1.5 rounded-full bg-emerald-500;
+  }
+
+  .chat-row {
+    @apply flex items-center gap-2;
+  }
+
+  .chat-scroll {
+    @apply flex-1 space-y-4 overflow-y-auto p-5 scrollbar-thin;
+  }
+
+  .chat-how-can-help-container {
+    @apply mx-auto max-w-lg py-6 text-center;
+  }
+
+  .chat-sparkles-icon {
+    @apply mx-auto size-8 text-gold-500;
+  }
+
+  .chat-how-can-help-text {
+    @apply mt-3 text-2xl font-semibold;
+  }
+
+  .chat-ask-own-words-note {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  .chat-grid {
+    @apply mt-5 grid gap-2 sm:grid-cols-2;
+  }
+
+  .chat-btn {
+    @apply rounded-xl border border-line px-3 py-2.5 text-left text-[13px] transition hover:border-gold-400 hover:bg-gold-50 dark:hover:bg-gold-500/5;
+  }
+
+  .chat-row-2 {
+    @apply flex gap-3;
+  }
+
+  .chat-row-2-on {
+    @apply flex-row-reverse;
+  }
+
+  .chat-icon-box-2 {
+    @apply grid size-8 shrink-0 place-items-center rounded-full;
+  }
+
+  .chat-icon-box-2-on {
+    @apply bg-navy-900 text-white dark:bg-gold-400 dark:text-navy-950;
+  }
+
+  .chat-icon-box-2-off {
+    @apply bg-teal-600 text-white;
+  }
+
+  .chat-box {
+    @apply max-w-[85%];
+  }
+
+  .chat-box-on {
+    @apply text-right;
+  }
+
+  .chat-box-2 {
+    @apply inline-block rounded-2xl px-4 py-2.5 text-left text-sm leading-relaxed;
+  }
+
+  .chat-box-2-on {
+    @apply rounded-tr-sm bg-navy-900 text-white dark:bg-gold-400 dark:text-navy-950;
+  }
+
+  .chat-box-2-off {
+    @apply rounded-tl-sm surface-2;
+  }
+
+  .chat-row-3 {
+    @apply mt-2 flex gap-2 overflow-x-auto pb-1 scrollbar-thin;
+  }
+
+  .chat-link {
+    @apply w-48 shrink-0 overflow-hidden rounded-xl border border-line surface text-left transition hover:border-gold-400;
+  }
+
+  .chat-text {
+    @apply truncate text-xs font-bold;
+  }
+
+  .chat-group {
+    @apply mt-2 flex flex-wrap gap-1.5;
+  }
+
+  .chat-link-2 {
+    @apply rounded-full border border-line px-3 py-1 text-[11px] font-bold hover:border-gold-400 hover:text-gold-700;
+  }
+
+  .chat-note {
+    @apply mt-1 text-[10px] text-muted;
+  }
+
+  .chat-label {
+    @apply mr-1.5 font-bold text-teal-700 dark:text-teal-300;
+  }
+
+  .chat-copy-reply-btn {
+    @apply ml-2 inline-flex items-center gap-0.5 hover:text-fg;
+  }
+
+  .chat-row-4 {
+    @apply flex gap-3;
+  }
+
+  .chat-badge {
+    @apply grid size-8 place-items-center rounded-full bg-teal-600 text-white;
+  }
+
+  .chat-row-5 {
+    @apply flex gap-1 rounded-2xl rounded-tl-sm surface-2 px-4 py-3.5;
+  }
+
+  .chat-dot-2 {
+    @apply size-2 rounded-full bg-[var(--muted)];
+  }
+
+  .chat-form {
+    @apply flex items-end gap-2 border-t border-line p-3;
+  }
+
+  /* aisearch panel */
+  .ai-search-stack {
+    @apply flex flex-col gap-3 md:flex-row;
+  }
+
+  .ai-search-box {
+    @apply relative flex-1;
+  }
+
+  .ai-search-wand2-icon {
+    @apply absolute top-3.5 left-3.5 size-4 text-gold-500;
+  }
+
+  .ai-search-group {
+    @apply mt-3 flex flex-wrap gap-2;
+  }
+
+  .ai-search-btn {
+    @apply rounded-full border border-line px-3 py-1 text-xs text-muted transition hover:border-gold-400 hover:text-fg;
+  }
+
+  .ai-search-interpreting-request-row {
+    @apply mt-6 flex items-center gap-2 text-sm text-muted;
+  }
+
+  .ai-search-loader2-icon {
+    @apply size-4 animate-spin;
+  }
+
+  .ai-search-interpreted-requirements-box {
+    @apply mt-6 space-y-6;
+  }
+
+  .ai-search-interpreted-requirements-text {
+    @apply mb-3 text-sm font-bold;
+  }
+
+  .ai-search-structured-criteria-detected-note {
+    @apply text-sm text-muted;
+  }
+
+  .ai-search-group-2 {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .ai-search-box-2 {
+    @apply rounded-xl surface-2 px-3 py-1.5 text-sm;
+  }
+
+  .ai-search-note {
+    @apply mt-4 text-sm text-muted;
+  }
+
+  .ai-search-grid {
+    @apply grid gap-5 md:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .ai-search-stack-2 {
+    @apply flex flex-col;
+  }
+
+  .ai-search-box-3 {
+    @apply -mt-2 rounded-b-2xl border border-t-0 border-line px-4 pt-4 pb-3 text-xs;
+  }
+
+  .ai-search-check-circle2-icon {
+    @apply size-3.5 shrink-0 text-teal-600;
+  }
+
+  .ai-search-note-2 {
+    @apply flex gap-1.5 text-muted;
+  }
+
+  .ai-search-alert-triangle-icon {
+    @apply size-3.5 shrink-0 text-amber-500;
+  }
+
+  /* public aipage */
+  .public-ai-estateverse-ai-container {
+    @apply mx-auto max-w-6xl px-5 py-10 lg:px-8;
+  }
+
+  .public-ai-estateverse-ai-stack {
+    @apply mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end;
+  }
+
+  .public-ai-estateverse-ai-eyebrow {
+    @apply eyebrow mb-2;
+  }
+
+  .public-ai-real-estate-title {
+    @apply text-4xl font-semibold sm:text-5xl;
+  }
+
+  .public-ai-chat-about-homes-note {
+    @apply mt-2 max-w-xl text-muted;
+  }
+
+  /* valuation page */
+  .valuation-page-card {
+    @apply h-fit p-5;
+  }
+
+  .valuation-page-box {
+    @apply h-24 rounded-2xl;
+  }
+
+  .valuation-page-input-summary-text {
+    @apply mb-4 text-sm font-bold;
+  }
+
+  .valuation-page-group {
+    @apply mb-5 flex flex-wrap gap-1.5;
+  }
+
+  /* vision page */
+  .vision-page-real-pixel-analysis-grid {
+    @apply mb-6 grid gap-3 md:grid-cols-3;
+  }
+
+  .vision-page-card {
+    @apply p-4 text-sm;
+  }
+
+  .vision-page-text {
+    @apply font-bold text-teal-700 dark:text-teal-300;
+  }
+
+  .vision-page-simulated-classification-text {
+    @apply font-bold text-gold-700 dark:text-gold-300;
+  }
+
+  .vision-page-label {
+    @apply card flex cursor-pointer flex-col items-center border-2 border-dashed p-10 text-center transition hover:border-gold-400;
+  }
+
+  .vision-page-loader2-icon {
+    @apply size-10 animate-spin text-gold-500;
+  }
+
+  .vision-page-image-up-icon {
+    @apply size-10 text-gold-500;
+  }
+
+  .vision-page-text-2 {
+    @apply mt-3 font-bold;
+  }
+
+  .vision-page-grid {
+    @apply grid grid-cols-3 gap-3 sm:grid-cols-4;
+  }
+
+  .vision-page-btn {
+    @apply relative overflow-hidden rounded-xl ring-2 transition;
+  }
+
+  .vision-page-btn-on {
+    @apply ring-gold-400;
+  }
+
+  .vision-page-btn-off {
+    @apply ring-transparent;
+  }
+
+  .vision-page-image {
+    @apply aspect-square w-full object-cover;
+  }
+
+  .vision-page-dup-label {
+    @apply absolute top-1 right-1 rounded bg-red-600 px-1.5 text-[10px] font-bold text-white;
+  }
+
+  .vision-page-label-2 {
+    @apply absolute inset-x-0 bottom-0 bg-navy-950/70 px-1.5 py-0.5 text-[10px] text-white;
+  }
+
+  .vision-page-image-quality-box {
+    @apply space-y-5 p-5;
+  }
+
+  .vision-page-image-2 {
+    @apply max-h-64 w-full rounded-xl object-cover;
+  }
+
+  .vision-page-likely-duplicate-row {
+    @apply flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300;
+  }
+
+  .vision-page-image-quality-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .vision-page-box {
+    @apply rounded-xl surface-2 p-4;
+  }
+
+  .vision-page-text-3 {
+    @apply text-3xl font-semibold;
+  }
+
+  .vision-page-label-3 {
+    @apply text-base text-muted;
+  }
+
+  .vision-page-row {
+    @apply flex justify-between text-xs;
+  }
+
+  .vision-page-grid-2 {
+    @apply grid grid-cols-2 gap-2 text-sm sm:grid-cols-4;
+  }
+
+  .vision-page-box-2 {
+    @apply rounded-lg border border-line p-2.5;
+  }
+
+  .vision-page-assessment-text {
+    @apply mb-1.5 text-sm font-bold;
+  }
+
+  .vision-page-well-exposed-sharp-text {
+    @apply flex items-center gap-1.5 text-sm text-teal-600;
+  }
+
+  .vision-page-list {
+    @apply space-y-1 text-sm;
+  }
+
+  .vision-page-alert-triangle-icon {
+    @apply mt-0.5 size-3.5 shrink-0 text-amber-500;
+  }
+}

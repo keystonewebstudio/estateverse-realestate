@@ -1,0 +1,140 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .rentals-note {
+    @apply text-xs text-muted;
+  }
+
+  .rentals-row {
+    @apply flex items-center gap-2;
+  }
+
+  .rentals-row-2 {
+    @apply flex items-start justify-between gap-2;
+  }
+
+  .rentals-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  /* rent ledger */
+  .rent-ledger-rent-records-yet-note {
+    @apply px-5 py-10 text-center text-sm text-muted;
+  }
+
+  /* maintenance list */
+  .maintenance-list-opened-item {
+    @apply border-b border-line px-5 py-4 last:border-0;
+  }
+
+  .maintenance-list-opened-group {
+    @apply flex flex-wrap items-start justify-between gap-2;
+  }
+
+  .maintenance-list-text {
+    @apply mt-1 text-sm;
+  }
+
+  .maintenance-list {
+    @apply mt-2 space-y-1 border-l-2 border-line pl-3 text-xs;
+  }
+
+  /* landlord rentals */
+  .landlord-rentals-grid {
+    @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4;
+  }
+
+  .landlord-rentals-grid-2 {
+    @apply grid gap-4 lg:grid-cols-2;
+  }
+
+  .landlord-rentals-mo-deposit-card {
+    @apply flex gap-4 p-4;
+  }
+
+  .landlord-rentals-image {
+    @apply h-24 w-28 shrink-0 rounded-xl;
+  }
+
+  .landlord-rentals-mo-deposit-box {
+    @apply min-w-0 flex-1 text-sm;
+  }
+
+  .landlord-rentals-link {
+    @apply font-bold hover:underline;
+  }
+
+  .landlord-rentals-text {
+    @apply mt-1 flex items-center gap-2;
+  }
+
+  .landlord-rentals-mo-deposit-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .landlord-rentals-income-group {
+    @apply flex flex-wrap items-start justify-between gap-3;
+  }
+
+  .landlord-rentals-row {
+    @apply mt-3 flex gap-2;
+  }
+
+  .landlord-rentals-approved-rental-available-note {
+    @apply text-sm text-muted;
+  }
+
+  /* tenant rental */
+  .tenant-rental-landlord-card {
+    @apply mb-6 flex flex-col gap-5 p-5 md:flex-row;
+  }
+
+  .tenant-rental-image {
+    @apply h-40 w-full shrink-0 rounded-xl md:w-64;
+  }
+
+  .tenant-rental-landlord-box {
+    @apply flex-1 text-sm;
+  }
+
+  .tenant-rental-link {
+    @apply text-2xl font-semibold hover:underline;
+  }
+
+  .tenant-rental-grid {
+    @apply mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4;
+  }
+
+  .tenant-rental-box {
+    @apply rounded-xl surface-2 p-3;
+  }
+
+  .tenant-rental-note {
+    @apply text-[11px] text-muted;
+  }
+
+  .tenant-rental-landlord-note {
+    @apply mt-3 flex items-center gap-2 text-xs text-muted;
+  }
+
+  .tenant-rental-grid-2 {
+    @apply grid gap-6 xl:grid-cols-2;
+  }
+
+  .tenant-rental-applications-yet-note {
+    @apply p-5 text-sm text-muted;
+  }
+
+  .tenant-rental-submitted-item {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3 text-sm last:border-0;
+  }
+
+  .tenant-rental-link-2 {
+    @apply font-semibold hover:underline;
+  }
+
+  .tenant-rental-emergencies-gas-leak-note {
+    @apply mt-3 text-xs text-muted;
+  }
+}

@@ -1,0 +1,314 @@
+@reference "../../index.css";
+
+/* main photo grid, don't let it get too tall on big screens */
+.property-gallery {
+  height: min(68vh, 560px);
+}
+
+@layer components {
+  /* gallery */
+  .gallery-grid {
+    @apply grid gap-2 md:grid-cols-4 md:grid-rows-2;
+  }
+
+  .gallery-open-photo-gallery-btn {
+    @apply relative overflow-hidden rounded-2xl md:col-span-2 md:row-span-2;
+  }
+
+  .gallery-image {
+    @apply h-full w-full transition duration-700 group-hover:scale-[1.02];
+  }
+
+  .gallery-badge {
+    @apply absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full bg-navy-950/70 px-3 py-1.5 text-xs font-bold text-white backdrop-blur;
+  }
+
+  .gallery-btn {
+    @apply relative hidden overflow-hidden rounded-2xl md:block;
+  }
+
+  .gallery-image-2 {
+    @apply h-full w-full transition duration-700 group-hover:scale-105;
+  }
+
+  .gallery-row {
+    @apply mt-2 flex gap-2 overflow-x-auto pb-1 md:hidden;
+  }
+
+  .gallery-btn-2 {
+    @apply h-14 w-20 shrink-0 overflow-hidden rounded-lg ring-2;
+  }
+
+  .gallery-btn-2-on {
+    @apply ring-gold-400;
+  }
+
+  .gallery-btn-2-off {
+    @apply ring-transparent;
+  }
+
+  .gallery-image-3 {
+    @apply h-full w-full;
+  }
+
+  .gallery-photo-gallery-overlay {
+    @apply fixed inset-0 z-[60] flex flex-col bg-navy-950/95 backdrop-blur;
+  }
+
+  .gallery-row-2 {
+    @apply flex items-center justify-between p-4 text-white;
+  }
+
+  .gallery-text {
+    @apply text-sm font-semibold;
+  }
+
+  .gallery-row-3 {
+    @apply relative flex flex-1 items-center justify-center px-4;
+  }
+
+  .gallery-box {
+    @apply h-[70vh] w-full max-w-5xl;
+  }
+
+  .gallery-image-4 {
+    @apply h-full w-full rounded-xl;
+  }
+
+  .gallery-row-4 {
+    @apply flex justify-center gap-2 p-4;
+  }
+
+  .gallery-btn-3 {
+    @apply h-14 w-20 overflow-hidden rounded-lg ring-2 transition;
+  }
+
+  .gallery-btn-3-on {
+    @apply ring-gold-400;
+  }
+
+  .gallery-btn-3-off {
+    @apply opacity-50 ring-transparent hover:opacity-100;
+  }
+
+  /* property details */
+  .details-container {
+    @apply mx-auto max-w-3xl px-5 py-24;
+  }
+
+  .details-container-2 {
+    @apply mx-auto max-w-7xl px-5 py-8 lg:px-8;
+  }
+
+  .details-back-results-btn {
+    @apply mb-5 flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-fg;
+  }
+
+  .details-about-home-grid {
+    @apply mt-8 grid gap-8 lg:grid-cols-[1fr_380px];
+  }
+
+  .details-about-home-box {
+    @apply min-w-0 space-y-8;
+  }
+
+  .details-group {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .details-label {
+    @apply text-xs text-muted;
+  }
+
+  .details-title {
+    @apply mt-3 text-3xl leading-tight font-semibold sm:text-[40px];
+  }
+
+  .details-note {
+    @apply mt-2 flex items-center gap-1.5 text-muted;
+  }
+
+  .details-map-pin-icon {
+    @apply size-4 text-gold-500;
+  }
+
+  .details-group-2 {
+    @apply mt-5 flex flex-wrap gap-2;
+  }
+
+  .details-heart-icon-on {
+    @apply fill-red-500 text-red-500;
+  }
+
+  .details-box {
+    @apply surface p-4;
+  }
+
+  .details-icon {
+    @apply size-5 text-gold-500;
+  }
+
+  .details-note-2 {
+    @apply mt-2 text-[11px] font-bold tracking-wider text-muted uppercase;
+  }
+
+  .details-text {
+    @apply mt-0.5 font-bold;
+  }
+
+  .details-heading {
+    @apply mb-3 text-2xl font-semibold;
+  }
+
+  .details-note-3 {
+    @apply leading-relaxed text-muted;
+  }
+
+  .details-text-2 {
+    @apply mt-3 text-sm;
+  }
+
+  .details-watch-video-tour-link {
+    @apply mt-3 inline-block text-sm font-bold text-gold-700 underline dark:text-gold-300;
+  }
+
+  .details-grid {
+    @apply grid grid-cols-2 gap-3 text-sm sm:grid-cols-5;
+  }
+
+  .details-box-2 {
+    @apply rounded-xl surface-2 p-3;
+  }
+
+  .details-note-4 {
+    @apply text-[11px] text-muted;
+  }
+
+  .details-lead-based-paint-section {
+    @apply rounded-2xl border border-amber-300 bg-amber-50/70 p-5 dark:bg-amber-500/5;
+  }
+
+  .details-lead-based-paint-text {
+    @apply flex items-center gap-2 font-bold;
+  }
+
+  .details-shield-alert-icon {
+    @apply size-4 text-amber-600;
+  }
+
+  .details-text-3 {
+    @apply mt-1 text-sm;
+  }
+
+  .details-note-5 {
+    @apply mt-2 text-xs text-muted;
+  }
+
+  .details-heading-2 {
+    @apply mb-4 text-2xl font-semibold;
+  }
+
+  .details-grid-2 {
+    @apply grid gap-2 sm:grid-cols-2 md:grid-cols-3;
+  }
+
+  .details-row {
+    @apply flex items-center gap-2 rounded-xl surface-2 px-3 py-2.5 text-sm font-semibold;
+  }
+
+  .details-check-icon {
+    @apply size-4 text-teal-600;
+  }
+
+  .details-hoa-fees-section {
+    @apply grid gap-4 sm:grid-cols-3;
+  }
+
+  .details-note-6 {
+    @apply mt-2 text-xs font-bold text-muted uppercase;
+  }
+
+  .details-text-4 {
+    @apply mt-1 text-lg font-bold;
+  }
+
+  .details-illustrative-value-estimate-group {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .details-our-deterministic-demo-note {
+    @apply mt-2 text-sm text-muted;
+  }
+
+  .details-sidebar {
+    @apply space-y-5 lg:sticky lg:top-24 lg:h-fit;
+  }
+
+  .details-note-7 {
+    @apply text-sm text-muted;
+  }
+
+  .details-text-5 {
+    @apply text-4xl font-semibold;
+  }
+
+  .details-was-text {
+    @apply mt-1 text-sm font-semibold;
+  }
+
+  .details-was-text-on {
+    @apply text-teal-600;
+  }
+
+  .details-was-text-off {
+    @apply text-amber-600;
+  }
+
+  .details-text-6 {
+    @apply mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-300;
+  }
+
+  .details-grid-3 {
+    @apply mt-5 grid gap-2;
+  }
+
+  .details-note-8 {
+    @apply rounded-lg surface-2 px-3 py-2 text-xs text-muted;
+  }
+
+  .details-note-9 {
+    @apply mb-3 text-xs font-bold tracking-wider text-muted uppercase;
+  }
+
+  .details-link {
+    @apply flex items-center gap-3;
+  }
+
+  .details-text-7 {
+    @apply font-bold hover:text-gold-600;
+  }
+
+  .details-licensed-text {
+    @apply mt-0.5 flex items-center gap-1 text-xs;
+  }
+
+  .details-star-icon {
+    @apply size-3 fill-gold-400 text-gold-400;
+  }
+
+  .details-link-2 {
+    @apply mt-4 flex items-center gap-2 text-sm font-semibold;
+  }
+
+  .details-license-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .details-similar-properties-heading {
+    @apply mb-6 text-3xl font-semibold;
+  }
+
+  .details-grid-4 {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+  }
+}

@@ -1,0 +1,167 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .shared-text {
+    @apply text-sm font-bold;
+  }
+
+  /* logo */
+  .logo-estateverse-home-link {
+    @apply flex min-w-0 items-center gap-2 sm:gap-2.5;
+  }
+
+  .logo-icon {
+    @apply size-9 shrink-0;
+  }
+
+  .logo-box-on {
+    @apply fill-white/10;
+  }
+
+  .logo-box-off {
+    @apply fill-navy-900 dark:fill-white/10;
+  }
+
+  .logo-estate-label {
+    @apply text-[18px] font-semibold tracking-tight sm:text-[21px];
+  }
+
+  .logo-estate-label-on {
+    @apply text-white;
+  }
+
+  .logo-estate-label-off {
+    @apply text-fg;
+  }
+
+  .logo-verse-label {
+    @apply text-gold-500 italic;
+  }
+
+  /* notification bell */
+  .notification-bell-badge {
+    @apply absolute -top-0.5 -right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gold-400 px-1 text-[10px] font-bold text-navy-950 ring-2 ring-[var(--surface)];
+  }
+
+  .notification-bell-menu {
+    @apply z-50 w-[min(92vw,380px)] overflow-hidden rounded-2xl border border-line surface text-fg shadow-[var(--shadow-lift)];
+  }
+
+  .notification-bell-notifications-row {
+    @apply flex items-center justify-between border-b border-line px-4 py-3;
+  }
+
+  .notification-bell-mark-all-read-btn {
+    @apply flex items-center gap-1 text-xs font-semibold text-gold-600 hover:underline dark:text-gold-300;
+  }
+
+  .notification-bell-scroll {
+    @apply max-h-[380px] overflow-y-auto scrollbar-thin;
+  }
+
+  .notification-bell-youre-all-caught-note {
+    @apply px-4 py-10 text-center text-sm text-muted;
+  }
+
+  .notification-bell-row {
+    @apply flex gap-3 border-b border-line px-4 py-3 transition hover:bg-[var(--surface-2)];
+  }
+
+  .notification-bell-row-on {
+    @apply bg-gold-50/60 dark:bg-gold-500/5;
+  }
+
+  .notification-bell-label {
+    @apply mt-1.5 size-2 shrink-0 rounded-full;
+  }
+
+  .notification-bell-label-on {
+    @apply bg-transparent;
+  }
+
+  .notification-bell-label-off {
+    @apply bg-gold-400;
+  }
+
+  .notification-bell-btn {
+    @apply min-w-0 flex-1 text-left;
+  }
+
+  .notification-bell-text {
+    @apply text-[13px] font-bold;
+  }
+
+  .notification-bell-note {
+    @apply line-clamp-2 text-xs text-muted;
+  }
+
+  .notification-bell-note-2 {
+    @apply mt-1 text-[11px] text-muted;
+  }
+
+  .notification-bell-delete-notification-btn {
+    @apply opacity-0 transition group-hover:opacity-100 focus:opacity-100;
+  }
+
+  .notification-bell-trash2-icon {
+    @apply size-3.5 text-muted hover:text-red-500;
+  }
+
+  .notification-bell-view-all-notifications-link {
+    @apply block py-2.5 text-center text-xs font-bold text-fg hover:bg-[var(--surface-2)];
+  }
+
+  /* user menu */
+  .user-menu-account-menu-btn {
+    @apply flex items-center gap-2 rounded-full p-0.5 transition sm:pr-2;
+  }
+
+  .user-menu-account-menu-btn-on {
+    @apply hover:bg-white/10;
+  }
+
+  .user-menu-account-menu-btn-off {
+    @apply hover:bg-[var(--surface-2)];
+  }
+
+  .user-menu-label {
+    @apply hidden text-left text-[13px] leading-tight lg:block;
+  }
+
+  .user-menu-label-on {
+    @apply text-white;
+  }
+
+  .user-menu-label-2 {
+    @apply block font-bold;
+  }
+
+  .user-menu-label-3 {
+    @apply block text-[11px];
+  }
+
+  .user-menu-label-3-on {
+    @apply text-white/70;
+  }
+
+  .user-menu-label-3-off {
+    @apply text-muted;
+  }
+
+  .user-menu {
+    @apply z-50 w-60 rounded-2xl border border-line surface p-1.5 text-fg shadow-[var(--shadow-lift)];
+  }
+
+  .user-menu-box {
+    @apply px-2.5 py-2;
+  }
+
+  .user-menu-note {
+    @apply truncate text-xs text-muted;
+  }
+
+  .user-menu-box-2 {
+    @apply my-1 h-px bg-[var(--border)];
+  }
+}

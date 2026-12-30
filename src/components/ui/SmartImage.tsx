@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn, hashString } from '@/lib/utils'
 
-/** Builds an elegant architectural illustration (SVG data URL) used when a photo can't load. */
+// simple house drawing, used when a photo fails to load
 export function fallbackArt(seed: string) {
   const h = hashString(seed)
   const palettes = [
@@ -36,6 +36,7 @@ ${windows}
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }
 
+// image with skeleton + fallback if the url fails
 export function SmartImage({ src, alt, className, eager }: { src?: string; alt: string; className?: string; eager?: boolean }) {
   const [st, setSt] = useState({ src, failed: !src, loaded: false })
   if (st.src !== src) setSt({ src, failed: !src, loaded: false })

@@ -1,7 +1,4 @@
-/**
- * Business rules that must never break: property-level agent access, isolation between users, and who is notified.
- * Scenario numbers refer to the acceptance list in AUDIT.md (round 3).
- */
+// agent access, privacy and notification tests
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildRentSchedule, defaultTerms, testFixtureData, useStore } from '@/store/useStore'
 import { NOTIFICATION_RULES, type NotificationEvent } from '@/config/notifications'
@@ -21,7 +18,7 @@ const me = (id: string) => S().users.find((u) => u.id === id)!
 const see = (id: string) => scopedData(S(), me(id))
 const P = (id: string) => S().properties.find((p) => p.id === id)!
 const future = (d: number) => { let x = addDays(d); while (x.getDay() === 0) x = addDays(1, x); return isoDate(x) }
-/** Runs an action and returns exactly who was notified of what: ["u_agent2 viewing.requested", …] */
+// run an action and return who was notified
 const sent = (fn: () => { ok: boolean } | void) => {
   const before = new Map(S().notifications.map((n) => [n.id, n.at + n.body]))
   const r = fn()
@@ -38,7 +35,7 @@ const rental = { deposit: 3000, leaseMonths: 6, petsAllowed: false, furnished: t
 beforeEach(() => {
   localStorage.clear()
   const d = testFixtureData()
-  // Sarah's broker "team access" is on in the fixture; ordinary checks below use agents A (James) and B (Olivia)
+  // agent A = James, agent B = Olivia
   useStore.setState({ ...d, notifications: [], preferences: {}, currentUserId: null, sessionExpiresAt: null, seededDocs: true })
 })
 
@@ -86,7 +83,7 @@ describe('Scenarios 1–6: assignment, access and reassignment', () => {
   })
 
   it('5–6. reassignment moves all open work, revokes the old agent, and tells only the people affected', () => {
-    // open work on p_001 with agent A: a viewing, a countered offer, an open house, a conversation; plus a lead
+    // open work of agent A on p_001
     as('admin')
     useStore.setState((s) => ({ leads: s.leads.map((l) => (l.id === 'l_01' ? { ...l, agentId: 'u_agent2' } : l)) }))
     expect(see('u_agent2').appointments.some((a) => a.id === 'a_01')).toBe(true)
@@ -203,7 +200,7 @@ describe('Scenario 7 and other isolation rules', () => {
     expect(canMessage(db, me('u_seller2'), me('u_seller'))).toBe(false)
     expect(canMessage(db, me('u_buyer2'), me('u_seller3'))).toBe(false)
     expect(canMessage(db, me('u_buyer'), me('u_agent5'))).toBe(true)
-    expect([...clientBuyerIds(db, me('u_agent5'))]).toEqual(['u_buyer3']) // only the applicant for the rental assigned to them
+    expect([...clientBuyerIds(db, me('u_agent5'))]).toEqual(['u_buyer3']) // only the applicant of their own rental
     expect(canSeeSeller(db, me('u_agent3'), P('p_001'))).toBe(false)
     expect(canSeeSeller(db, null, P('p_001'))).toBe(false)
     expect(canSeeSeller(db, me('u_agent2'), P('p_001'))).toBe(true)
@@ -266,7 +263,7 @@ describe('Scenarios 8–9 and 12: who is notified', () => {
     expect(sent(() => S().addInquiry(q))).toEqual(['u_agent4 inquiry.new', 'u_seller inquiry.new'])
     expect(S().inquiries[0]).toMatchObject({ fromUserId: 'u_buyer3', fromEmail: ID.sophia }) // identity can't be spoofed
     expect(S().addInquiry(q).ok).toBe(false) // double submit
-    // the agent answers in the conversation → the inquiry is answered for the owner too
+    // chat reply also answers the inquiry
     as('marcus')
     const t = S().threads.find((x) => x.propertyId === 'p_016')!
     expect(sent(() => S().sendMessage(t.id, 'Yes, it is.'))).toEqual(['u_buyer3 message.new'])
@@ -405,7 +402,7 @@ describe('Scenarios 8–9 and 12: who is notified', () => {
       const link = typeof r.link === 'string' ? r.link : (r.link as Record<string, string>)[role]
       expect(link, `${event} → ${role}`).toBeTruthy()
       const u = S().users.find((x) => x.role === role)!
-      // "home saved/recommended/match" pages and property links are passed per event; the rest must be directly accessible
+      // every link must be a page the user can open
       if (event !== 'listing.price') expect(canAccessPath(u, link), `${event} → ${role} → ${link}`).toBe(true)
     }
   })
@@ -422,7 +419,7 @@ describe('Scenario 10: rental lifecycle', () => {
     const id = setup()
     expect(P(id).rental).toEqual(rental)
     expect(P(id).hoaFee).toBeUndefined()
-    as('sophia'); S().requestAppointment({ propertyId: id, buyerId: 'u_buyer3', agentId: 'u_agent4', date: future(4), time: '10:00' })
+    as('sophia'); S().requestAppointment({ propertyId: id, buyerId: 'u_buyer3', agentId: 'u_agent4', date: future(4), time: '11:00' })
     as('daniel')
     expect(S().submitOffer(id, 2000, '', defaultTerms(2000)).ok).toBe(false) // sale flow doesn't apply
     expect(sent(() => S().addInquiry({ propertyId: id, fromName: '', fromEmail: '', message: 'Is parking included here?' }))).toEqual(['u_agent4 inquiry.new', 'u_seller inquiry.new'])
@@ -496,7 +493,7 @@ describe('Scenario 11: open house lifecycle', () => {
     as('seller') // owner may manage an event the agent created
     expect(S().rescheduleOpenHouse(id, { ...base, capacity: 0 }).ok).toBe(false)
     expect(sent(() => S().rescheduleOpenHouse(id, { ...base, notes: 'Park in front' }))).toEqual([]) // nothing moved
-    expect(sent(() => S().rescheduleOpenHouse(id, { ...base, date: future(6) }))).toEqual(['u_agent4 openhouse.changed', 'u_buyer2 openhouse.changed'])
+    expect(sent(() => S().rescheduleOpenHouse(id, { ...base, date: future(7) }))).toEqual(['u_agent4 openhouse.changed', 'u_buyer2 openhouse.changed'])
     expect(S().markAttendance(id, 'u_buyer2', true).ok).toBe(false) // not yet
     // event day has passed
     useStore.setState((s) => ({ openHouses: s.openHouses.map((o) => (o.id === id ? { ...o, date: isoDate(addDays(-1)) } : o)) }))

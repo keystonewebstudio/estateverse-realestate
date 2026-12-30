@@ -1,9 +1,5 @@
-"""EstateVerse end-to-end walkthrough from a FRESH INSTALL (no demo data).
-Run `npm run build && npm run preview` first, then: python tests/e2e-walkthrough.py
-The script plays every role in the real US order through the actual UI:
-admin → agent registers (license) → admin verifies → seller lists (pre-1978 lead-paint disclosure) → admin approves →
-buyer registers → searches → signs buyer agreement → requests viewing → agent confirms → offer with terms →
-seller counters → buyer accepts → agent runs the escrow/closing tracker → Sold. Then rentals, documents, assistant, 8 AI agents.
+"""Browser test of the full flow, starting from an empty app.
+Run: npm run build && npm run preview, then python tests/e2e-walkthrough.py
 """
 import json, re, sys, os, shutil
 from datetime import date, timedelta

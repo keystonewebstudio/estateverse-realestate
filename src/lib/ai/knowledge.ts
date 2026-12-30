@@ -1,11 +1,8 @@
-/**
- * EstateVerse knowledge base: general US residential real-estate facts and how-to guides for the platform.
- * Answers are educational, not legal, tax or financial advice. Rules differ by state; the assistant says so where relevant.
- */
+// knowledge base: general US real estate info, not legal advice
 export interface KBEntry { id: string; title: string; keywords: string[]; answer: string; links?: { label: string; to: string }[] }
 
 export const KB: KBEntry[] = [
-  /* ---------------- buying ---------------- */
+  // buying
   {
     id: 'buy-process', title: 'How buying a home works in the US',
     keywords: ['buy', 'process', 'steps', 'first time', 'first-time', 'how to buy', 'buying process', 'start', 'begin', 'journey'],
@@ -126,7 +123,7 @@ Waiving contingencies makes an offer stronger but riskier. In EstateVerse a fail
     keywords: ['cash', 'cash offer', 'all cash', 'pay cash'],
     answer: `A **cash offer** has no loan, so there is no financing contingency and it can close in 1–3 weeks. Sellers usually like the certainty. Buyers often still order an inspection and sometimes an appraisal. A cash buyer provides proof of funds (e.g. a bank statement).`,
   },
-  /* ---------------- representation & rules ---------------- */
+  // representation & rules
   {
     id: 'buyer-agreement', title: 'Buyer agreements and agent commission (NAR settlement)',
     keywords: ['buyer agreement', 'agreement', 'commission', 'agent fee', 'who pays agent', 'pays the agent', 'agent commission', 'nar settlement', 'representation', 'buyer broker', 'compensation', 'sign agreement'],
@@ -154,7 +151,7 @@ Waiving contingencies makes an offer stronger but riskier. In EstateVerse a fail
     keywords: ['mls', 'multiple listing', 'zillow', 'listing service', 'days on market'],
     answer: `The **MLS** (Multiple Listing Service) is the local database where member brokers share listings; portals like Zillow and Realtor.com syndicate much of it. EstateVerse works like a brokerage's own platform: a seller lists **with a verified agent**, the admin approves the listing, and it appears in the marketplace.`,
   },
-  /* ---------------- selling ---------------- */
+  // selling
   {
     id: 'sell-process', title: 'How selling works',
     keywords: ['sell', 'selling', 'list my home', 'list my house', 'sell my house', 'sell my home', 'seller'],
@@ -184,7 +181,7 @@ Waiving contingencies makes an offer stronger but riskier. In EstateVerse a fail
     keywords: ['1031', 'like-kind', 'like kind exchange', 'defer taxes'],
     answer: `A **1031 exchange** lets investors defer capital-gains tax by reinvesting sale proceeds from an investment property into another "like-kind" investment property. Key deadlines: identify replacement property within **45 days** and close within **180 days**, using a qualified intermediary. It doesn't apply to your primary home.`,
   },
-  /* ---------------- ownership costs ---------------- */
+  // ownership costs
   {
     id: 'hoa', title: 'HOA fees',
     keywords: ['hoa', 'homeowners association', 'association fee', 'condo fee', 'hoa fees'],
@@ -211,7 +208,7 @@ Waiving contingencies makes an offer stronger but riskier. In EstateVerse a fail
     answer: `Investors look at **NOI** (rent minus operating expenses), **cap rate** (NOI ÷ price), **cash flow** (NOI minus mortgage payments) and **cash-on-cash return** (annual cash flow ÷ cash invested). Allow for vacancy (5–8%), maintenance, management and insurance. The Investment tab on the Calculators page computes all of these.`,
     links: [{ label: 'Investment calculator', to: '/calculators' }],
   },
-  /* ---------------- renting ---------------- */
+  // renting
   {
     id: 'renting', title: 'How renting works',
     keywords: ['rent', 'renting', 'tenant', 'apply to rent', 'rental application', 'lease', 'apartment hunting'],
@@ -229,7 +226,7 @@ Waiving contingencies makes an offer stronger but riskier. In EstateVerse a fail
     answer: `Tenants report problems under **My Rental → Maintenance**: choose a category and priority (Urgent for safety issues like no heat, gas or flooding). The landlord is notified, moves it to *In Progress* and then *Resolved* with notes, and you're notified at each step. In real life, landlords must keep a rental habitable under state law.`,
     links: [{ label: 'My Rental', to: '/dashboard/my-rental' }],
   },
-  /* ---------------- using EstateVerse ---------------- */
+  // using estateverse
   {
     id: 'app-roles', title: 'Who does what in EstateVerse',
     keywords: ['roles', 'who does what', 'estateverse', 'this app', 'app work', 'app works', 'the app', 'platform', 'system', 'step by step', 'workflow', 'sequence', 'whole process', 'how it works', 'overview'],
@@ -304,7 +301,7 @@ The agent's CRM (leads, pipeline, follow-ups) updates automatically along the wa
     id: 'open-house', title: 'Open houses',
     keywords: ['open house', 'open houses', 'event'],
     answer: `Sellers and agents schedule **open houses** (future date, 8 AM–8 PM, up to 6 hours, capacity limit) under **Open Houses**. Buyers register with one click and the attendee count updates. Buyers who saved the home are notified.`,
-    links: [{ label: 'Open houses', to: '/dashboard/open-houses' }],
+    links: [{ label: 'Open houses', to: '/open-houses' }],
   },
   {
     id: 'ai-agents', title: 'The eight AI agents',

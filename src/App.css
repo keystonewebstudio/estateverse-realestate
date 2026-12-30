@@ -1,0 +1,5 @@
+/* toast popup - sonner has its own css so the selector needs to be a bit stronger */
+[data-sonner-toast][data-styled='true'].app-toast {
+  font-family: var(--font-sans);
+  border-radius: 14px;
+}

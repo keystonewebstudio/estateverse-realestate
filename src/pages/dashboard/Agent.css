@@ -1,0 +1,354 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .agent-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .agent-note {
+    @apply text-sm text-muted;
+  }
+
+  .agent-note-2 {
+    @apply text-xs text-muted;
+  }
+
+  .agent-row {
+    @apply flex items-center gap-2;
+  }
+
+  /* leads */
+  .leads-card {
+    @apply mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5;
+  }
+
+  .leads-box {
+    @apply relative lg:col-span-2;
+  }
+
+  .leads-search-icon {
+    @apply absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted;
+  }
+
+  .leads-row {
+    @apply mb-3 flex items-center justify-between;
+  }
+
+  .leads-box-2 {
+    @apply cursor-pointer hover:bg-[var(--surface-2)];
+  }
+
+  .leads-row-2 {
+    @apply flex items-center gap-3;
+  }
+
+  .leads-row-3 {
+    @apply flex w-24 items-center gap-2;
+  }
+
+  .leads-label {
+    @apply text-xs font-bold;
+  }
+
+  .leads-cell {
+    @apply text-right whitespace-nowrap;
+  }
+
+  /* pipeline */
+  .pipeline-row {
+    @apply -mx-4 flex gap-4 overflow-x-auto px-4 pb-4 scrollbar-thin sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8;
+  }
+
+  .pipeline-row-2 {
+    @apply flex items-center justify-between px-3.5 pt-3.5 pb-2;
+  }
+
+  .pipeline-text {
+    @apply flex items-center gap-2 text-[13px] font-bold;
+  }
+
+  .pipeline-label {
+    @apply rounded-full surface px-1.5 text-[11px] text-muted;
+  }
+
+  .pipeline-label-2 {
+    @apply text-[11px] font-semibold text-muted;
+  }
+
+  .pipeline-stack {
+    @apply flex min-h-[200px] flex-1 flex-col gap-2 p-2;
+  }
+
+  .pipeline-card {
+    @apply card cursor-grab p-3 active:cursor-grabbing;
+  }
+
+  .pipeline-row-3 {
+    @apply flex items-start gap-2;
+  }
+
+  .pipeline-box {
+    @apply min-w-0 flex-1;
+  }
+
+  .pipeline-link {
+    @apply block truncate text-sm font-bold hover:text-gold-600;
+  }
+
+  .pipeline-note {
+    @apply truncate text-[11px] text-muted;
+  }
+
+  .pipeline-row-4 {
+    @apply mt-2.5 flex items-center gap-2;
+  }
+
+  .pipeline-label-3 {
+    @apply text-[11px] font-bold;
+  }
+
+  .pipeline-row-5 {
+    @apply mt-2 flex items-center justify-between;
+  }
+
+  .pipeline-label-4 {
+    @apply text-[10px] text-muted;
+  }
+
+  .pipeline-row-6 {
+    @apply flex gap-0.5;
+  }
+
+  .pipeline-btn {
+    @apply grid size-6 place-items-center rounded-md hover:bg-[var(--surface-2)] disabled:opacity-30;
+  }
+
+  .pipeline-drop-leads-here-note {
+    @apply m-auto text-xs text-muted;
+  }
+
+  /* lead detail */
+  .lead-detail-all-leads-link {
+    @apply mb-4 flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg;
+  }
+
+  .lead-detail-added-stack {
+    @apply mb-6 flex flex-col gap-4 sm:flex-row sm:items-center;
+  }
+
+  .lead-detail-title {
+    @apply text-3xl font-semibold;
+  }
+
+  .lead-detail-group {
+    @apply mt-2 flex flex-wrap gap-1.5;
+  }
+
+  .lead-detail-row {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .lead-detail-requirements-grid {
+    @apply grid gap-6 lg:grid-cols-[1fr_360px];
+  }
+
+  .lead-detail-list {
+    @apply mt-4 space-y-3;
+  }
+
+  .lead-detail-item {
+    @apply rounded-xl surface-2 px-4 py-3 text-sm;
+  }
+
+  .lead-detail-note {
+    @apply mt-1 text-[11px] text-muted;
+  }
+
+  .lead-detail-stack {
+    @apply flex flex-col gap-2 sm:flex-row;
+  }
+
+  .lead-detail-item-2 {
+    @apply flex gap-3;
+  }
+
+  .lead-detail-icon-box {
+    @apply grid size-8 shrink-0 place-items-center rounded-lg bg-navy-100 text-navy-700 dark:bg-white/5 dark:text-gold-300;
+  }
+
+  .lead-detail-note-2 {
+    @apply text-[11px] text-muted;
+  }
+
+  .lead-detail-lead-score-row {
+    @apply flex items-center justify-between;
+  }
+
+  .lead-detail-box {
+    @apply mt-4 space-y-2.5;
+  }
+
+  .lead-detail-row-2 {
+    @apply flex justify-between text-xs;
+  }
+
+  .lead-detail-requirements-card {
+    @apply p-5 text-sm;
+  }
+
+  .lead-detail-text {
+    @apply mb-3 font-bold;
+  }
+
+  .lead-detail-row-3 {
+    @apply flex justify-between border-b border-line py-1.5 last:border-0;
+  }
+
+  .lead-detail-link {
+    @apply mt-3 block rounded-xl surface-2 p-3 text-xs;
+  }
+
+  .lead-detail-row-4 {
+    @apply mt-2 flex gap-2;
+  }
+
+  .lead-detail-list-2 {
+    @apply mt-3 space-y-2;
+  }
+
+  .lead-detail-item-3 {
+    @apply flex items-center gap-2 text-sm;
+  }
+
+  .lead-detail-input {
+    @apply size-4 accent-[#3f8f86];
+  }
+
+  .lead-detail-label {
+    @apply flex-1;
+  }
+
+  .lead-detail-label-on {
+    @apply text-muted line-through;
+  }
+
+  /* follow ups */
+  .follow-ups-due-item {
+    @apply flex items-start gap-3 border-b border-line px-5 py-4 last:border-0;
+  }
+
+  .follow-ups-input {
+    @apply mt-1 size-4 accent-[#3f8f86];
+  }
+
+  .follow-ups-text {
+    @apply text-sm font-semibold;
+  }
+
+  .follow-ups-text-on {
+    @apply text-muted line-through;
+  }
+
+  .follow-ups-text-2 {
+    @apply mt-1.5 rounded-lg surface-2 px-3 py-2 text-xs;
+  }
+
+  /* calendar page */
+  .calendar-page-text {
+    @apply w-40 text-center font-bold;
+  }
+
+  .calendar-page-grid {
+    @apply grid gap-6 xl:grid-cols-[1fr_320px];
+  }
+
+  .calendar-page-grid-2 {
+    @apply grid grid-cols-7 border-b border-line text-center text-[11px] font-bold text-muted uppercase;
+  }
+
+  .calendar-page-grid-3 {
+    @apply grid grid-cols-7;
+  }
+
+  .calendar-page-btn {
+    @apply min-h-[92px] border-r border-b border-line p-1.5 text-left align-top transition hover:bg-[var(--surface-2)] [&:nth-child(7n)]:border-r-0;
+  }
+
+  .calendar-page-btn-on {
+    @apply opacity-40;
+  }
+
+  .calendar-page-btn-on-2 {
+    @apply bg-gold-50 dark:bg-gold-500/5;
+  }
+
+  .calendar-page-icon-box {
+    @apply grid size-6 place-items-center rounded-full text-xs font-bold;
+  }
+
+  .calendar-page-icon-box-on {
+    @apply bg-navy-900 text-white dark:bg-gold-400 dark:text-navy-950;
+  }
+
+  .calendar-page-box {
+    @apply mt-1 space-y-0.5;
+  }
+
+  .calendar-page-text-2 {
+    @apply truncate rounded px-1 py-0.5 text-[10px] font-semibold;
+  }
+
+  .calendar-page-text-2-on {
+    @apply bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300;
+  }
+
+  .calendar-page-text-2-off {
+    @apply bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300;
+  }
+
+  .calendar-page-more-note {
+    @apply px-1 text-[10px] text-muted;
+  }
+
+  .calendar-page-events-day-note {
+    @apply py-8 text-center text-sm text-muted;
+  }
+
+  .calendar-page-item {
+    @apply mb-2 rounded-xl surface-2 p-3;
+  }
+
+  .calendar-page-note {
+    @apply text-xs font-bold text-muted;
+  }
+
+  .calendar-page-text-3 {
+    @apply text-sm font-semibold;
+  }
+
+  /* analytics */
+  .analytics-grid {
+    @apply grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6;
+  }
+
+  .analytics-grid-2 {
+    @apply mt-6 grid gap-6 lg:grid-cols-2;
+  }
+
+  .analytics-box {
+    @apply h-72 p-4;
+  }
+
+  .analytics-row {
+    @apply flex h-72 items-center p-4;
+  }
+
+  .analytics-list {
+    @apply flex-1 space-y-1.5 text-sm;
+  }
+
+  .analytics-label {
+    @apply size-2.5 rounded-full;
+  }
+}

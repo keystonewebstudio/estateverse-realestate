@@ -27,10 +27,7 @@ import { canAccessPath } from '@/config/access'
 export type { Result }
 export const STORAGE_KEY = 'estateverse-v3'
 
-/**
- * localStorage wrapper: a full quota (≈5 MB, usually from large photos) must not crash the action that
- * triggered the save. The in-memory state still updates, and the user is told clearly that it won't survive a reload.
- */
+// show a message if browser storage is full instead of crashing
 let lastQuotaWarning = 0
 export const safeLocalStorage: StateStorage = {
   getItem: (k) => { try { return localStorage.getItem(k) } catch { return null } },
@@ -43,14 +40,14 @@ export const safeLocalStorage: StateStorage = {
       if (Date.now() - lastQuotaWarning > 8000) {
         lastQuotaWarning = Date.now()
         toast.error(quota ? 'Browser storage is full; this change was not saved' : 'Could not save to browser storage', {
-          description: quota ? 'It will be lost on reload. Remove some large listing photos or documents, or use Reset demo.' : 'Your browser blocked localStorage; changes will be lost on reload.',
+          description: quota ? 'It will be lost on reload. Remove some large listing photos or documents.' : 'Your browser blocked localStorage; changes will be lost on reload.',
           duration: 10000,
         })
       }
     }
   },
 }
-// Remove data from earlier demo releases (they shipped sample users and listings; v3 starts clean).
+// remove data of old versions
 try { ['estateverse-demo-v1', 'estateverse-demo-v2'].forEach((k) => localStorage.removeItem(k)) } catch { /* storage unavailable */ }
 export const SESSION_HOURS = 8
 export const TIME_SLOTS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00']
@@ -81,7 +78,7 @@ interface Data {
   searchHistory: SearchHistoryEntry[]
   agreements: BuyerAgreement[]
   deals: Deal[]
-  /** History of every agent assignment change. */
+  // history of every agent assignment change
   assignments: AgentAssignment[]
   supportRequests: SupportRequest[]
   saved: Record<string, string[]>
@@ -92,7 +89,7 @@ interface Data {
   preferences: Record<string, Prefs>
 }
 
-/** `agentId` is accepted for convenience but only as a request (preferred agent). Only an administrator assigns agents. */
+// agentId is only a request here, admin assigns the agent
 type NewProperty = Omit<Property, 'id' | 'createdAt' | 'views' | 'status' | 'priceHistory' | 'submittedAt' | 'rejectionReason' | 'agentId'> & { agentId?: string }
 type RegisterInput = Pick<User, 'name' | 'email' | 'role' | 'phone' | 'city' | 'state'> & { password: string; license?: string; licenseState?: string }
 type ProfilePatch = Partial<Pick<User, 'name' | 'phone' | 'city' | 'state' | 'bio' | 'title' | 'avatar' | 'buyerFeePct' | 'specialties'>>
@@ -110,7 +107,7 @@ interface State extends Data {
   validateSession: () => Result
   touchSession: () => void
   register: (u: RegisterInput) => Promise<Result>
-  /** Creates a one-time code and returns it in `message` for the on-screen simulated inbox. */
+  // makes a 6 digit code, shown on screen
   requestCode: (email: string, purpose: 'verify' | 'reset') => Result
   checkCode: (email: string, purpose: 'verify' | 'reset', code: string) => Result
   verifyUser: (id: string, code: string) => Result
@@ -124,11 +121,11 @@ interface State extends Data {
   updateProperty: (id: string, patch: Partial<NewProperty>) => Result
   deleteProperty: (id: string) => Result
   setPropertyStatus: (id: string, status: ListingStatus, reason?: string) => Result
-  /** Assign, reassign or (null, only while not live) unassign the property's agent. */
+  // change or remove the agent of a property
   reassignPropertyAgent: (id: string, agentId: string | null, note?: string) => Result
-  /** Admin: assign an agent to a seller. Applies to new listings and, optionally, to all their current ones. */
+  // set the agent for a seller
   assignAgentToSeller: (sellerId: string, agentId: string | null, includeExisting: boolean) => Result
-  /** Admin: assign the agent (if needed) and publish in one step. */
+  // admin: assign the agent (if needed) and publish in one step
   approveListing: (id: string, agentId?: string) => Result
   viewProperty: (id: string) => void
   toggleSaved: (id: string) => boolean
@@ -182,7 +179,7 @@ interface State extends Data {
   ensureSeedDocs: () => Promise<void>
 
   // notifications
-  /** Share recommendations with a buyer. Every other notification is sent by the action that causes it. */
+  // send recommendations to a buyer
   shareRecommendations: (buyerId: string, title: string, body: string) => Result
   broadcast: (target: Role | 'all', title: string, body: string) => Result
   markRead: (id: string) => void
@@ -241,9 +238,18 @@ interface State extends Data {
   resetDemo: () => Result
 }
 
-/* ---------------- helpers ---------------- */
+// helpers
 const now = () => new Date().toISOString()
 const today = () => isoDate(new Date())
+// count a view once per visit
+const firstView = (key: string) => {
+  try {
+    const seen: string[] = JSON.parse(sessionStorage.getItem('estateverse-seen') ?? '[]')
+    if (seen.includes(key)) return false
+    sessionStorage.setItem('estateverse-seen', JSON.stringify([...seen, key]))
+  } catch { /* storage blocked */ }
+  return true
+}
 const sessionEnd = () => new Date(Date.now() + SESSION_HOURS * 3600_000).toISOString()
 const fmt$ = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 const deviceString = () => {
@@ -254,7 +260,7 @@ const deviceString = () => {
   return `${b} · ${os}`
 }
 
-/* ---------------- offer terms (US purchase contract basics) ---------------- */
+// offer terms
 export function defaultTerms(price: number, closingInDays = 35): OfferTerms {
   return {
     earnestMoney: Math.round((price * 0.02) / 100) * 100, financing: 'Conventional', downPaymentPct: 20, inspectionContingency: true, appraisalContingency: true,
@@ -282,14 +288,14 @@ export function describeTerms(t: OfferTerms) {
   return `${t.financing}${t.financing !== 'Cash' ? ` (${t.downPaymentPct}% down)` : ''}, EMD $${t.earnestMoney.toLocaleString('en-US')}, ${c ? `${c} contingencies (${t.contingencyDays} days)` : 'no contingencies'}, closing ${t.closingDate}`
 }
 
-/** Federal rule: homes built before 1978 need a lead-based paint disclosure before they are marketed/contracted. */
+// homes before 1978 need a lead paint form
 export function leadPaintError(p: Pick<Property, 'yearBuilt' | 'leadPaint'>) {
   if (p.yearBuilt < LEAD_PAINT_YEAR && !p.leadPaint) return `Homes built before ${LEAD_PAINT_YEAR} need a lead-based paint disclosure (federal requirement). Complete the disclosure section.`
   if (p.leadPaint?.status === 'known' && !(p.leadPaint.notes ?? '').trim()) return 'Describe the known lead-based paint or hazards in the disclosure.'
   return null
 }
 
-/** Server-side style validation: the listing form checks the same things, but the store must not trust the caller. */
+// same checks as the form, just to be safe
 export function listingError(p: Partial<Property>): string | null {
   if (!p.title || p.title.trim().length < 6 || p.title.length > 80) return 'Title must be 6 to 80 characters.'
   if (!p.description || p.description.trim().length < 40) return 'Describe the property in at least 40 characters.'
@@ -321,20 +327,20 @@ export function openHouseError(o: Pick<OpenHouse, 'date' | 'start' | 'end' | 'ca
   if (!Number.isInteger(o.capacity) || o.capacity < 1 || o.capacity > 200) return 'Capacity must be a whole number between 1 and 200.'
   return null
 }
-/** Has the event finished (its date is past, or it is today and the end time has gone by)? */
+// is the event over
 export const openHouseOver = (o: Pick<OpenHouse, 'date' | 'end'>, at = new Date()) => o.date < isoDate(at) || (o.date === isoDate(at) && minutes(o.end) <= at.getHours() * 60 + at.getMinutes())
 
-/* One-time codes live in memory only (never in localStorage): 10-minute expiry, 5 attempts. */
+// codes stay in memory, 10 min and 5 tries
 const codes = new Map<string, { code: string; expires: number; tries: number }>()
 const LOGIN_LIMIT = { failures: 5, minutes: 10 }
 
-/** Builds the monthly rent ledger for a lease from its start month through the current month. */
+// monthly rent rows from start until now
 export function buildRentSchedule(lease: Lease, existing: RentPayment[], asOf = new Date()): RentPayment[] {
   if (lease.status === 'Terminated' || lease.status === 'Upcoming') return existing.filter((p) => p.leaseId === lease.id)
   const out: RentPayment[] = []
   const start = new Date(lease.startDate + 'T12:00')
   const end = new Date(lease.endDate + 'T12:00')
-  const cursor = new Date(start.getFullYear(), start.getMonth(), 1, 12)
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1)
   while (cursor <= asOf && cursor <= end) {
     const dueDay = new Date(cursor.getFullYear(), cursor.getMonth(), Math.min(lease.dueDay, 28), 12)
     const due = dueDay < start ? start : dueDay // first month: rent can't fall due before the lease starts
@@ -352,17 +358,14 @@ export function buildRentSchedule(lease: Lease, existing: RentPayment[], asOf = 
   return out
 }
 
-/** Clean start: one administrator, no other data (see src/data/initial.ts). */
+// only the admin at start
 const initialData = (): Data => ({
   users: initialUsers(), properties: [], leads: [], appointments: [], offers: [], documents: [], notifications: [], followUps: [], inquiries: [],
   agentRuns: [], auditLogs: [], logins: [], leases: [], rentPayments: [], maintenance: [], applications: [], openHouses: [], threads: [], messages: [],
   savedSearches: [], searchHistory: [], agreements: [], deals: [], assignments: [], supportRequests: [], saved: {}, recent: {}, compare: [], chats: {}, config: { ...initialConfig }, preferences: {},
 })
 
-/**
- * Rich sample dataset used ONLY by the automated test-suite (tests/unit) to exercise every workflow quickly.
- * It is never loaded by the application itself.
- */
+// sample data for the tests only
 export const testFixtureData = (): Data => {
   const leases = structuredClone(seedLeases)
   let rent = structuredClone(seedRentPayments)
@@ -404,7 +407,7 @@ export const testFixtureData = (): Data => {
   }
 }
 
-/** Does a property match saved-search params? (shared with the marketplace filter keys) */
+// check a property against a saved search
 export function matchesSearchParams(p: Property, q: Record<string, string>) {
   if (q.city && p.city !== q.city) return false
   if (q.listingType && p.listingType !== q.listingType) return false
@@ -444,7 +447,7 @@ export const useStore = create<State>()(
         recordLogin(u.id, true)
         get().audit(via, u.email, 'auth')
       }
-      /** Every mutating action starts here: signed in, session not expired, account still active and (agents) still approved. */
+      // must be signed in and active
       const requireUser = (): User | Result => {
         const u = me()
         const exp = get().sessionExpiresAt
@@ -455,10 +458,7 @@ export const useStore = create<State>()(
       }
       const user = (id?: string) => get().users.find((x) => x.id === id)
 
-      /**
-       * The only place notifications are created. Enforces the rules in config/notifications.ts for every event.
-       * `system: true` = not caused by the signed-in user, so nobody is treated as the actor.
-       */
+      // all notifications are created here
       const emit = (event: NotificationEvent, to: (string | undefined)[], title: string, body: string, o: { ref?: string; propertyId?: string; link?: string; system?: boolean } = {}) => {
         const r: NotificationRule = NOTIFICATION_RULES[event]
         const actor = o.system ? undefined : get().currentUserId
@@ -474,7 +474,7 @@ export const useStore = create<State>()(
           set((s) => {
             const rest = open ? s.notifications.filter((n) => n.id !== open.id) : s.notifications
             let kept = 0
-            // keep the newest 100 per user, so a busy account can't push out other people's notifications
+            // keep the last 100 per user
             return { notifications: [open ? { ...note, id: open.id } : note, ...rest].filter((n) => n.userId !== u.id || ++kept <= 100) }
           })
         })
@@ -484,7 +484,7 @@ export const useStore = create<State>()(
       const savers = (id: string) => Object.entries(get().saved).filter(([, ids]) => ids.includes(id)).map(([k]) => k)
       const eventMeta = (p: Property | undefined) => ({ propertyId: p?.id })
 
-      /** Closes everything still open on a property that is leaving the market, and tells each affected buyer once. */
+      // close open requests when a home leaves the market
       const closeOpenActivity = (p: Property, reason: string, skipBuyer?: string) => {
         const s0 = get()
         const affected = new Set<string>()
@@ -502,7 +502,7 @@ export const useStore = create<State>()(
         if (skipBuyer) affected.delete(skipBuyer)
         emit('listing.unavailable', [...affected], 'Home no longer available', `${p.title}: ${reason} Your open requests for it were closed.`, { ...eventMeta(p), ref: p.id })
       }
-      /** Under contract: viewings may continue as back-up, but public open houses stop. */
+      // under contract, so cancel its open houses
       const cancelOpenHousesFor = (p: Property, reason: string) => {
         get().openHouses.filter((o) => o.propertyId === p.id && !o.cancelled && !openHouseOver(o)).forEach((o) => {
           set((s) => ({ openHouses: s.openHouses.map((x) => (x.id === o.id ? { ...x, cancelled: true } : x)) }))
@@ -510,10 +510,7 @@ export const useStore = create<State>()(
         })
       }
 
-      /**
-       * Moves a property, with all its open work, from its current agent to `toId`. Access follows property.agentId, so the previous
-       * agent loses it immediately. Closed records keep the original agent's id as history. Returns buyers whose contact changed.
-       */
+      // move a property and its open work to a new agent
       const handOver = (p: Property, toId: string, note?: string, bySystem = false): string[] => {
         const by = bySystem ? null : me()
         const fromId = p.agentId
@@ -530,7 +527,7 @@ export const useStore = create<State>()(
         s0.applications.filter((a) => a.propertyId === p.id && a.status === 'Submitted').forEach((a) => buyers.add(a.applicantId))
         s0.leases.filter((l) => l.propertyId === p.id && (l.status === 'Active' || l.status === 'Upcoming')).forEach((l) => buyers.add(l.tenantId))
         const record: AgentAssignment = { id: uid('as'), propertyId: p.id, propertyTitle: p.title, sellerId: p.sellerId, fromAgentId: fromId || undefined, toAgentId: toId || undefined, byId: by?.id ?? 'system', byName: by?.name ?? 'System', at: now(), note: note?.trim() || undefined }
-        // property conversations: the new agent takes the previous agent's seat (unless they already have their own with that person)
+        // new agent takes over the chats
         const threads = fromId && toId
           ? s0.threads.map((t) => {
               if (t.propertyId !== p.id || !t.participantIds.includes(fromId) || t.participantIds.includes(toId)) return t
@@ -549,14 +546,14 @@ export const useStore = create<State>()(
             threads,
             messages: s.messages.map((m) => (movedThreads.has(m.threadId) && fromId && m.readBy.includes(fromId) && !m.readBy.includes(toId) ? { ...m, readBy: [...m.readBy, toId] } : m)),
           } : {}),
-          // the previous agent's unread alerts about this property are no longer theirs to act on
+          // clear old alerts of the previous agent
           notifications: s.notifications.map((n) => (fromId && n.userId === fromId && n.propertyId === p.id && !n.read ? { ...n, read: true } : n)),
         }))
         if (fromId && toId) moveLeads(p, fromId, toId)
         get().audit(fromId && toId ? 'Reassigned agent' : toId ? 'Assigned agent' : 'Removed agent', `${p.title}: ${fromId ? userName(fromId) : 'unassigned'} → ${toId ? userName(toId) : 'unassigned'}`, 'admin')
         return [...buyers]
       }
-      /** Open leads about the property follow it. A buyer who is also active on another of the previous agent's homes stays their client too. */
+      // open leads move with the property
       const moveLeads = (p: Property, fromId: string, toId: string) => {
         const agentName = userName(toId)
         const noteOf = (text: string) => ({ id: uid('n'), text, at: now(), by: 'System' })
@@ -585,7 +582,7 @@ export const useStore = create<State>()(
           }
         })
       }
-      /** Tells the people affected by an assignment, one message each, however many properties it covered. */
+      // one message per person after an agent change
       const announceAssignment = (moves: { p: Property; buyers: string[] }[], toId: string, sellerId: string) => {
         if (!moves.length) return
         const u = me()
@@ -605,7 +602,7 @@ export const useStore = create<State>()(
       const applyStatus = (p: Property, status: ListingStatus, reason?: string) =>
         set((s) => ({ properties: s.properties.map((x) => (x.id === p.id ? { ...x, status, rejectionReason: status === 'Rejected' ? reason : undefined, submittedAt: status === 'Under Review' ? now() : x.submittedAt } : x)) }))
 
-      /** On submission, a seller who already has an agent (set by the admin) gets that agent on the new listing straight away. */
+      // use the agent already set for this seller
       const applyStandingAgent = (p: Property): Property => {
         const std = user(p.sellerId)?.assignedAgentId
         if (p.agentId || !std || !isWorkingAgent(user(std))) return p
@@ -613,7 +610,7 @@ export const useStore = create<State>()(
         emit('assignment.new_agent', [std], 'Property assigned to you', `${userName(p.sellerId)} added ${p.title}. You are their assigned agent.`, { propertyId: p.id, ref: p.id })
         return prop(p.id)!
       }
-      /** Where a submitted listing goes: review if approval is on, or if nobody is assigned yet (a live listing always has an agent). */
+      // review, or live if approval is off
       const submitTarget = (p: Property): ListingStatus => (get().config.requireListingApproval || !isWorkingAgent(user(p.agentId)) ? 'Under Review' : 'Active')
       const afterSubmit = (p: Property) => {
         const needsAgent = !isWorkingAgent(user(p.agentId))
@@ -625,7 +622,7 @@ export const useStore = create<State>()(
         announceListing({ ...p, status: 'Active' })
       }
 
-      /** Seller or agent submits a listing: standing agent applied, then review or (approval off) straight to market. */
+      // submit a listing
       const submit = (p0: Property): Result => {
         const p = applyStandingAgent(p0)
         const target = submitTarget(p)
@@ -636,25 +633,27 @@ export const useStore = create<State>()(
         return ok('Listing published')
       }
 
-      /** Saves the lease and its ledger, marks the home Rented, closes everyone else's requests and the tenant's CRM lead. */
+      // save the lease, mark the home rented and close the lead
       const startLease = (lease: Lease, p: Property) => {
         set((s) => ({ leases: [lease, ...s.leases], rentPayments: [...s.rentPayments, ...buildRentSchedule(lease, [])] }))
         closeOpenActivity(p, 'it has been rented.', lease.tenantId)
         const tenant = user(lease.tenantId)
         const yearly = Math.round(lease.monthlyRent * 12)
+        const won = get().leads.filter((l) => tenant && l.intent === 'Rent' && l.propertyId === p.id && l.agentId === p.agentId && l.stage !== 'Closed' && l.email.toLowerCase() === tenant.email.toLowerCase()).map((l) => l.id)
         set((s) => ({
           properties: s.properties.map((x) => (x.id === p.id ? { ...x, status: 'Rented' } : x)),
-          leads: s.leads.map((l) => (tenant && l.intent === 'Rent' && l.propertyId === p.id && l.agentId === p.agentId && l.stage !== 'Closed' && l.email.toLowerCase() === tenant.email.toLowerCase()
+          leads: s.leads.map((l) => (won.includes(l.id)
             ? { ...l, stage: 'Closed', closedValue: yearly, updatedAt: now(), notes: [{ id: uid('n'), text: `Closed: leased ${p.title} at ${fmt$(lease.monthlyRent)}/mo`, at: now(), by: 'System' }, ...l.notes] } : l)),
         }))
+        finishFollowUps(won)
       }
-      /** A lease finished: if no other lease covers the home, it returns to Draft so it can be listed again. */
+      // lease is over, home goes back to draft
       const vacate = (propertyId: string) => {
         if (get().leases.some((l) => l.propertyId === propertyId && (l.status === 'Active' || l.status === 'Upcoming'))) return
         set((s) => ({ properties: s.properties.map((x) => (x.id === propertyId && x.status === 'Rented' ? { ...x, status: 'Draft' } : x)) }))
       }
 
-      /** Same property, overlapping times; or the same host in two places at once. */
+      // same property or same host at the same time
       const openHouseClash = (o: Pick<OpenHouse, 'propertyId' | 'date' | 'start' | 'end'>, hostId: string, ignoreId?: string) => {
         const c = get().openHouses.find((x) => x.id !== ignoreId && !x.cancelled && x.date === o.date && (x.propertyId === o.propertyId || x.hostId === hostId) && !(o.end <= x.start || o.start >= x.end))
         return c ? (c.propertyId === o.propertyId ? 'This overlaps another open house for the same property.' : 'You are already hosting another open house at that time.') : null
@@ -678,7 +677,7 @@ export const useStore = create<State>()(
         return t
       }
 
-      /** Adds a lead without permission checks; `silent` when another notification already covers the same event. */
+      // add a lead, silent = no notification
       const insertLead = (l: Omit<Lead, 'id' | 'notes' | 'communications' | 'createdAt' | 'updatedAt'>, note: string, silent: boolean) => {
         const id = uid('l')
         const by = me()?.name ?? 'System'
@@ -690,7 +689,7 @@ export const useStore = create<State>()(
       }
       const isRes = (x: unknown): x is Result => typeof x === 'object' && x !== null && 'ok' in x
 
-      /** Alert buyers whose saved search (alerts on) or preferences match a newly published listing. Once per buyer and listing. */
+      // tell buyers when a new listing matches
       const announceListing = (p: Property) => {
         const told = new Set<string>()
         const send = (id: string, title: string, body: string) => { if (!told.has(id)) { told.add(id); emit('listing.match', [id], title, body, { ref: p.id, propertyId: p.id, link: `/property/${p.id}` }) } }
@@ -700,7 +699,7 @@ export const useStore = create<State>()(
         })
       }
 
-      /** Make sure a buyer engaging with a listing agent exists as a CRM lead (Workflow F). Returns the lead id. No separate alert: the inquiry, viewing or agreement already notifies the agent. */
+      // make sure the buyer is in the agent leads
       const ensureLead = (buyer: User, agentId: string, p: Property | undefined, source: Lead['source'], note: string) => {
         const existing = get().leads.find((l) => l.email.toLowerCase() === buyer.email.toLowerCase() && l.agentId === agentId && l.stage !== 'Closed')
         if (existing) {
@@ -713,7 +712,7 @@ export const useStore = create<State>()(
         }, note, true)
       }
 
-      /** Accepted offer → purchase transaction (escrow) with the steps a US closing goes through. */
+      // accepted offer starts a deal with closing steps
       const createDeal = (o: Offer, price: number) => {
         const t = o.terms ?? defaultTerms(price)
         const acc = new Date()
@@ -738,7 +737,7 @@ export const useStore = create<State>()(
         return deal
       }
 
-      /** Deal falls through: listing goes back on the market, the offer is terminated, everyone is told. */
+      // deal cancelled, home goes back on the market
       const closeDeal = (d: Deal, reason: string, refund: boolean, by: string): Result => {
         set((s) => ({
           deals: s.deals.map((x) => (x.id === d.id ? { ...x, status: 'Cancelled', cancelReason: reason, earnestRefunded: refund } : x)),
@@ -750,6 +749,9 @@ export const useStore = create<State>()(
         get().audit('Deal cancelled', `${propTitle(d.propertyId)}: ${reason}`, 'deal', 'warning')
         return ok(`Deal cancelled. ${money} The listing is back on the market.`)
       }
+
+      // a closed lead needs no more reminders
+      const finishFollowUps = (leadIds: string[]) => set((s) => ({ followUps: s.followUps.map((f) => (f.leadId && leadIds.includes(f.leadId) && !f.done ? { ...f, done: true } : f)) }))
 
       const autoFollowUp = (leadId: string, agentId: string, title: string, channel: FollowUp['channel'], inDays: number) => {
         const existing = get().followUps.find((f) => f.leadId === leadId && f.title === title && !f.done)
@@ -766,13 +768,13 @@ export const useStore = create<State>()(
         theme: 'light',
         seededDocs: true, // clean start: no sample documents (the test fixture sets this to false)
 
-        /* ================= SESSION ================= */
+        // session
         login: async (email, password) => {
           const e = email.trim().toLowerCase()
           if (!e || !password) return fail('Enter your email and password.')
           const u = get().users.find((x) => x.email.toLowerCase() === e)
           if (!u) return fail('Invalid email or password.')
-          // slow down password guessing: 5 wrong passwords in 10 minutes pause sign-in for that account
+          // 5 wrong passwords in 10 minutes = wait
           const recent = get().logins.filter((l) => l.userId === u.id)
           const lastOk = recent.findIndex((l) => l.success)
           const fails = (lastOk < 0 ? recent : recent.slice(0, lastOk)).filter((l) => Date.now() - new Date(l.at).getTime() < LOGIN_LIMIT.minutes * 60_000)
@@ -794,7 +796,7 @@ export const useStore = create<State>()(
           startSession(u, 'Signed in')
           return ok('Signed in', u.id)
         },
-        /** Password-free sign-in for the automated tests only. In the real app it always refuses. */
+        // only for tests
         quickLogin: (email) => {
           if (import.meta.env.MODE !== 'test') return fail('Not available.')
           const u = get().users.find((x) => x.email === email)
@@ -822,7 +824,7 @@ export const useStore = create<State>()(
         touchSession: () => {
           const s = get()
           if (!s.currentUserId || !s.sessionExpiresAt) return
-          // sliding expiry; only write when meaningfully stale to avoid needless storage churn
+          // extend the session, but not on every click
           if (new Date(s.sessionExpiresAt).getTime() - Date.now() < (SESSION_HOURS - 0.5) * 3600_000) set({ sessionExpiresAt: sessionEnd() })
         },
         register: async (data) => {
@@ -854,7 +856,7 @@ export const useStore = create<State>()(
         requestCode: (email, purpose) => {
           const u = get().users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())
           if (!u) return fail('No account found with that email')
-          // the code is shown on screen (there is no email service), so allowing this for admins would let anyone at this browser take over the platform
+          // no reset for admin, the code is shown on screen
           if (purpose === 'reset' && u.role === 'admin') return fail('Administrator passwords can\'t be reset here. Sign in and change it under Profile.')
           const n = new Uint32Array(1)
           crypto.getRandomValues(n)
@@ -910,7 +912,7 @@ export const useStore = create<State>()(
           if (patch.name !== undefined && patch.name.trim().length < 2) return fail('Name is too short.')
           if (patch.phone !== undefined && patch.phone && !/^\(\d{3}\) \d{3}-\d{4}$/.test(patch.phone)) return fail('Phone must use the US format (555) 555-5555.')
           if (patch.state !== undefined && !/^[A-Z]{2}$/.test(patch.state)) return fail('State must be a 2-letter code, e.g. FL.')
-          // only whitelisted profile fields can change here, never role, active, password or email
+          // only these profile fields can change
           const safe: ProfilePatch = {}
           if (patch.buyerFeePct !== undefined && (u.role !== 'agent' || !(patch.buyerFeePct >= 0 && patch.buyerFeePct <= 6))) return fail('Buyer agreement fee must be between 0% and 6%.')
           ;(['name', 'phone', 'city', 'state', 'bio', 'title', 'avatar', 'buyerFeePct', 'specialties'] as const).forEach((k) => { if (k in patch) (safe as Record<string, unknown>)[k] = patch[k] })
@@ -920,7 +922,7 @@ export const useStore = create<State>()(
         },
         toggleTheme: () => set((s) => ({ theme: s.theme === 'light' ? 'dark' : 'light' })),
 
-        /* ================= PROPERTIES ================= */
+        // properties
         addProperty: (p, mode) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'seller' && u.role !== 'admin') return fail('Only Seller/Landlord accounts can create listings.')
@@ -946,7 +948,7 @@ export const useStore = create<State>()(
           if (!canManageProperty(get().users, u, p)) return fail('You can only edit listings you own or that are assigned to you.')
           if (p.status === 'Sold') return fail('A sold property can no longer be edited.')
           if (patch.agentId !== undefined && patch.agentId !== p.agentId && patch.agentId !== p.preferredAgentId) return fail('Only an administrator can change the assigned agent.')
-          // whitelist: status, owner, agent, dates, views and price history can never be patched directly
+          // only these fields can be edited
           const clean: Partial<Property> = {}
           ;(['title', 'description', 'category', 'listingType', 'price', 'address', 'city', 'state', 'zip', 'lat', 'lng', 'beds', 'baths', 'sqft', 'lotSqft', 'yearBuilt', 'garage', 'amenities', 'hoaFee', 'propertyTax', 'images', 'videos', 'availableFrom', 'leadPaint', 'rental'] as const)
             .forEach((k) => { if (k in patch) (clean as Record<string, unknown>)[k] = patch[k] })
@@ -1056,7 +1058,7 @@ export const useStore = create<State>()(
           if (!isWorkingAgent(user(agentId))) return fail('Choose an active agent with a verified license.')
           const buyers = handOver(p, agentId, note)
           announceAssignment([{ p, buyers }], agentId, p.sellerId)
-          // approval is off and the listing was only waiting for an agent → it can go live now
+          // was only waiting for an agent, so publish it
           if (p.status === 'Under Review' && !get().config.requireListingApproval) publish(prop(id)!)
           return ok(`Assigned to ${userName(agentId)}`)
         },
@@ -1083,8 +1085,9 @@ export const useStore = create<State>()(
           const u = me()
           const p = prop(id)
           if (!p || !canViewProperty(get().users, u, p)) return
+          const counts = !canManageProperty(get().users, u, p) && firstView(`${u?.id ?? 'guest'}:${id}`)
           set((s) => ({
-            properties: s.properties.map((x) => (x.id === id ? { ...x, views: x.views + 1 } : x)),
+            properties: counts ? s.properties.map((x) => (x.id === id ? { ...x, views: x.views + 1 } : x)) : s.properties,
             recent: u ? { ...s.recent, [u.id]: [id, ...(s.recent[u.id] ?? []).filter((x) => x !== id)].slice(0, 12) } : s.recent,
           }))
         },
@@ -1106,7 +1109,7 @@ export const useStore = create<State>()(
         },
         clearCompare: () => set({ compare: [] }),
 
-        /* ================= INQUIRIES & MESSAGES ================= */
+        // inquiries & messages
         addInquiry: (i) => {
           const u = me()
           const p = prop(i.propertyId)
@@ -1122,7 +1125,7 @@ export const useStore = create<State>()(
           const id = uid('i')
           set((s) => ({ inquiries: [{ id, propertyId: p.id, fromName: from.name, fromEmail: from.email, fromUserId: from.id, fromPhone: from.phone || undefined, message, at: now(), replied: false }, ...s.inquiries] }))
           const agent = isWorkingAgent(user(p.agentId)) ? user(p.agentId) : undefined
-          // the conversation and the CRM lead are created silently: the inquiry itself is the one alert the agent gets
+          // no extra alert, the inquiry already sends one
           if (u && agent) postMessage(openThread(u.id, agent.id, p.title, p.id), u, message, true)
           if (agent) {
             const existing = get().leads.find((l) => l.email.toLowerCase() === from.email.toLowerCase() && l.agentId === agent.id && l.stage !== 'Closed')
@@ -1185,7 +1188,7 @@ export const useStore = create<State>()(
           set((s) => ({ messages: s.messages.map((m) => (m.threadId === threadId && !m.readBy.includes(u.id) ? { ...m, readBy: [...m.readBy, u.id] } : m)) }))
         },
 
-        /* ================= LEADS ================= */
+        // leads
         addLead: (l) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'agent' && u.role !== 'admin') return fail('Only agents and administrators work with leads.')
@@ -1231,7 +1234,7 @@ export const useStore = create<State>()(
               x.id === id ? { ...x, stage, updatedAt: now(), closedValue: stage === 'Closed' ? x.closedValue ?? x.budget : x.closedValue, notes: [{ id: uid('n'), text: `Stage changed: ${x.stage} → ${stage}`, at: now(), by: u.name }, ...x.notes] } : x,
             ),
           }))
-          // stage-driven follow-up tasks (idempotent)
+          // next follow-up for each stage
           const plan: Partial<Record<LeadStage, [string, FollowUp['channel'], number]>> = {
             Contacted: [`Send matching listings to ${l.name}`, 'Email', 1],
             Qualified: [`Schedule viewings with ${l.name}`, 'Call', 2],
@@ -1240,6 +1243,7 @@ export const useStore = create<State>()(
             Negotiation: [`Review counter-offer with ${l.name}`, 'Meeting', 0],
             Closed: [`Closing gift & review request: ${l.name}`, 'Email', 3],
           }
+          if (stage === 'Closed') finishFollowUps([id])
           const step = plan[stage]
           if (step) autoFollowUp(id, l.agentId, step[0], step[1], step[2])
           get().audit(`Moved lead to ${stage}`, l.name, 'crm')
@@ -1279,7 +1283,7 @@ export const useStore = create<State>()(
           return ok('Communication logged')
         },
 
-        /* ================= APPOINTMENTS ================= */
+        // appointments
         isSlotTaken: (agentId, date, time, ignoreId) =>
           get().appointments.some((a) => a.agentId === agentId && a.date === date && a.time === time && a.id !== ignoreId && ACTIVE_APPT.includes(a.status)),
         requestAppointment: (a) => {
@@ -1335,7 +1339,7 @@ export const useStore = create<State>()(
               emit('viewing.confirmed', [a.buyerId], 'Viewing confirmed', `Your visit to ${title} on ${when} is confirmed.`, meta)
               emit('viewing.confirmed', [p?.sellerId], 'Viewing at your property', `A buyer will visit ${title} on ${when}.`, meta)
             } else if (status === 'Declined') emit('viewing.declined', [a.buyerId], 'Viewing declined', `The visit to ${title} on ${when} was declined. Choose another time.`, meta)
-            // the owner only hears about a cancellation if they had been told about the visit
+            // tell the owner only if they knew about the visit
             else if (status === 'Cancelled') emit('viewing.changed', [a.buyerId, a.agentId, a.status === 'Confirmed' ? p?.sellerId : undefined], 'Viewing cancelled', `The visit to ${title} on ${when} was cancelled by ${u.name}.`, meta)
           }
           get().audit(`Appointment ${status.toLowerCase()}`, title, 'appointment')
@@ -1358,7 +1362,7 @@ export const useStore = create<State>()(
           return ok('Appointment rescheduled')
         },
 
-        /* ================= OFFERS ================= */
+        // offers
         submitOffer: (propertyId, amount, message, terms) => {
           const u = requireUser(); if (isRes(u)) return u
           const p = prop(propertyId)
@@ -1488,7 +1492,7 @@ export const useStore = create<State>()(
           return ok('Offer withdrawn')
         },
 
-        /* ================= BUYER AGREEMENTS ================= */
+        // buyer agreements
         activeAgreement: (buyerId, agentId) => get().agreements.find((a) => a.buyerId === buyerId && a.agentId === agentId && a.status === 'Active' && a.expiresAt >= today()),
         signBuyerAgreement: (agentId, signedName) => {
           const u = requireUser(); if (isRes(u)) return u
@@ -1515,7 +1519,7 @@ export const useStore = create<State>()(
           return ok('Agreement ended')
         },
 
-        /* ================= CLOSING TRACKER ================= */
+        // closing tracker
         completeDealStep: (dealId, key, note) => {
           const u = requireUser(); if (isRes(u)) return u
           const d = get().deals.find((x) => x.id === dealId)
@@ -1534,12 +1538,14 @@ export const useStore = create<State>()(
           if (isLast) {
             if (p) closeOpenActivity(p, 'it has been sold.', d.buyerId)
             const buyer = get().users.find((x) => x.id === d.buyerId)
+            const won = get().leads.filter((l) => buyer && l.email.toLowerCase() === buyer.email.toLowerCase() && l.agentId === d.agentId && l.stage !== 'Closed').map((l) => l.id)
             set((s) => ({
               properties: s.properties.map((x) => (x.id === d.propertyId ? { ...x, status: 'Sold' } : x)),
               users: s.users.map((x) => (x.id === d.agentId ? { ...x, dealsClosed: (x.dealsClosed ?? 0) + 1 } : x)),
-              leads: s.leads.map((l) => (buyer && l.email.toLowerCase() === buyer.email.toLowerCase() && l.agentId === d.agentId && l.stage !== 'Closed'
+              leads: s.leads.map((l) => (won.includes(l.id)
                 ? { ...l, stage: 'Closed', closedValue: d.price, updatedAt: now(), notes: [{ id: uid('n'), text: `Closed: ${propTitle(d.propertyId)} at ${fmt$(d.price)}`, at: now(), by: 'System' }, ...l.notes] } : l)),
             }))
+            finishFollowUps(won)
             get().audit('Deal closed: property sold', `${propTitle(d.propertyId)}: ${fmt$(d.price)}`, 'deal')
             return ok('Deal closed. The property is marked Sold.')
           }
@@ -1566,7 +1572,7 @@ export const useStore = create<State>()(
           return closeDeal(d, reason.trim(), false, u.name)
         },
 
-        /* ================= DOCUMENTS ================= */
+        // documents
         addDocument: (d) => {
           const u = requireUser(); if (isRes(u)) return u
           if (d.ownerId !== u.id) return fail('Documents are uploaded under your own account.')
@@ -1606,7 +1612,7 @@ export const useStore = create<State>()(
           const u = me()
           if (!d || !u || !canViewDocument(get().users, u, d, docCtx(get(), u))) return 'Not Verified'
           const result: VerifyStatus = d.hash === newHash ? 'Verified' : 'Changed'
-          // the "Test altered copy" button is a demonstration: it must not flag the real document or raise an alert
+          // demo button, real document is not changed
           if (demo) return result
           set((s) => ({ documents: s.documents.map((x) => (x.id === id ? { ...x, status: result, history: [{ id: uid('v'), at: now(), by: u.name, result, hash: newHash }, ...x.history] } : x)) }))
           get().audit(result === 'Verified' ? 'Document verified' : 'Document hash mismatch', d.name, 'document', result === 'Verified' ? 'info' : 'critical')
@@ -1636,7 +1642,7 @@ export const useStore = create<State>()(
           set((s) => ({ documents: [...s.documents.filter((x) => !docs.some((y) => y.id === x.id)), ...docs] }))
         },
 
-        /* ================= NOTIFICATIONS ================= */
+        // notifications
         shareRecommendations: (buyerId, title, body) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'agent' && u.role !== 'admin') return fail('Only agents and administrators can share recommendations.')
@@ -1664,7 +1670,7 @@ export const useStore = create<State>()(
           set((s) => ({ notifications: s.notifications.filter((n) => !(n.id === id && n.userId === u)) }))
         },
 
-        /* ================= FOLLOW-UPS ================= */
+        // follow-ups
         addFollowUp: (f) => {
           const u = requireUser(); if (isRes(u)) return u
           if (!(u.role === 'admin' || (u.role === 'agent' && (managedAgentIds(get().users, u) as string[]).includes(f.agentId)))) return fail('You can only create follow-ups for yourself or your team.')
@@ -1672,7 +1678,7 @@ export const useStore = create<State>()(
           const fl = get().leads.find((l) => l.id === f.leadId)
           if (f.leadId && (!fl || !canManageLead(get().users, u, fl) || fl.agentId !== f.agentId)) return fail('You can only add reminders to your own leads.')
           if (!f.dueDate) return fail('Choose a due date.')
-          // idempotent for agent-generated tasks: same lead + same title + still open → update instead of duplicating
+          // same open task exists, so just update it
           const dup = get().followUps.find((x) => !x.done && x.leadId === f.leadId && x.title === f.title)
           if (dup) {
             set((s) => ({ followUps: s.followUps.map((x) => (x.id === dup.id ? { ...x, ...f, id: dup.id, done: false } : x)) }))
@@ -1702,7 +1708,7 @@ export const useStore = create<State>()(
           return ok('Reminder deleted')
         },
 
-        /* ================= RENTALS ================= */
+        // rentals
         submitApplication: (a) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'buyer') return fail('Only Buyer/Tenant accounts can apply for rentals.')
@@ -1815,12 +1821,12 @@ export const useStore = create<State>()(
           const changed = JSON.stringify(rent) !== JSON.stringify(s.rentPayments) || JSON.stringify(leases) !== JSON.stringify(s.leases)
           if (!changed) return
           set({ leases, rentPayments: rent })
-          // rent that has just become late: tenant and landlord, once
+          // rent just became late, tell both once
           rent.filter((r) => r.status === 'Late' && s.rentPayments.find((x) => x.id === r.id)?.status !== 'Late').forEach((r) => {
             const l = leases.find((x) => x.id === r.leaseId)
             if (l) emit('rental.rent_late', [l.tenantId, l.landlordId], 'Rent overdue', `${r.period} rent of ${fmt$(r.amount)} for ${propTitle(l.propertyId)} was due ${r.dueDate}.`, { ref: r.id, propertyId: l.propertyId, system: true })
           })
-          // leases that reached their end date: the home becomes vacant
+          // lease ended, home is free again
           leases.filter((l) => l.status === 'Ended' && s.leases.find((x) => x.id === l.id)?.status !== 'Ended').forEach((l) => {
             vacate(l.propertyId)
             emit('rental.lease_ended', [l.tenantId, l.landlordId, prop(l.propertyId)?.agentId], 'Lease ended', `The lease for ${propTitle(l.propertyId)} ended on ${l.endDate}.`, { ref: l.id, propertyId: l.propertyId, system: true })
@@ -1855,7 +1861,7 @@ export const useStore = create<State>()(
           return ok(`Request marked ${status}`)
         },
 
-        /* ================= OPEN HOUSES ================= */
+        // open houses
         createOpenHouse: (o) => {
           const u = requireUser(); if (isRes(u)) return u
           const p = prop(o.propertyId)
@@ -1935,7 +1941,7 @@ export const useStore = create<State>()(
           return ok('Open house cancelled; attendees notified')
         },
 
-        /* ================= SEARCH ================= */
+        // search
         saveSearch: (name, params) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'buyer') return fail('Saved searches are available to Buyer/Tenant accounts.')
@@ -1959,7 +1965,7 @@ export const useStore = create<State>()(
         },
         clearSearchHistory: () => set((s) => ({ searchHistory: s.searchHistory.filter((h) => h.userId !== s.currentUserId) })),
 
-        /* ================= AI ================= */
+        // ai
         addAgentRun: (r) => {
           const u = me()
           set((s) => ({ agentRuns: [{ ...r, id: uid('run'), at: now(), userId: u?.id ?? 'guest' }, ...s.agentRuns].slice(0, 200) }))
@@ -1978,7 +1984,7 @@ export const useStore = create<State>()(
           set((s) => ({ preferences: { ...s.preferences, [key]: p } }))
         },
 
-        /* ================= ADMIN ================= */
+        // admin
         decideAgent: (id, approve, note) => {
           const u = requireUser(); if (isRes(u)) return u
           if (u.role !== 'admin') return fail('Administrator permission required.')
@@ -2107,16 +2113,16 @@ export const useStore = create<State>()(
       name: STORAGE_KEY,
       version: 3,
       storage: createJSONStorage(() => safeLocalStorage),
-      // functions are not persisted; everything else is
+      // save everything except functions
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function')) as unknown as State,
     },
   ),
 )
 
-/* ---------------- selectors ---------------- */
+// selectors
 export const useCurrentUser = () => useStore((s) => s.users.find((u) => u.id === s.currentUserId) ?? null)
 export const useUserById = (id?: string) => useStore((s) => s.users.find((u) => u.id === id))
-/** Listings shown in the public marketplace: approved and still on the market. */
+// listings shown on the public pages
 export const usePublicProperties = () => {
   const props = useStore((s) => s.properties)
   return props.filter((p) => p.status === 'Active' || p.status === 'Pending')

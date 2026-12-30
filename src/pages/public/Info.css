@@ -1,0 +1,294 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .info-eyebrow {
+    @apply eyebrow mb-3;
+  }
+
+  .info-grid {
+    @apply grid gap-5 md:grid-cols-3;
+  }
+
+  .info-icon {
+    @apply size-6 text-gold-500;
+  }
+
+  .info-subheading {
+    @apply mt-4 font-sans text-base font-bold tracking-normal;
+  }
+
+  .info-note {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  .info-container {
+    @apply mx-auto max-w-7xl px-5 py-12 lg:px-8;
+  }
+
+  .info-title {
+    @apply text-4xl font-semibold sm:text-5xl;
+  }
+
+  .info-note-2 {
+    @apply text-sm text-muted;
+  }
+
+  /* sell */
+  .sell-estateverse-section {
+    @apply relative overflow-hidden bg-navy-950 text-white;
+  }
+
+  .sell-overlay {
+    @apply absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/80 to-transparent;
+  }
+
+  .sell-estateverse-grid {
+    @apply relative mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-2 lg:px-8;
+  }
+
+  .sell-estateverse-eyebrow {
+    @apply eyebrow mb-4 text-gold-300;
+  }
+
+  .sell-smarter-data-title {
+    @apply text-4xl leading-[1.05] font-medium sm:text-6xl;
+  }
+
+  .sell-list-licensed-agent-text {
+    @apply mt-5 max-w-lg text-lg text-white/70;
+  }
+
+  .sell-group {
+    @apply mt-8 flex flex-wrap gap-3;
+  }
+
+  .sell-quick-home-value-card {
+    @apply p-6 text-fg;
+  }
+
+  .sell-row {
+    @apply flex items-center justify-between;
+  }
+
+  .sell-grid {
+    @apply mt-4 grid grid-cols-2 gap-3;
+  }
+
+  .sell-estimated-value-box {
+    @apply mt-5 rounded-xl bg-navy-900 p-5 text-white dark:bg-navy-950;
+  }
+
+  .sell-text {
+    @apply text-xs text-white/60;
+  }
+
+  .sell-text-2 {
+    @apply text-4xl font-semibold text-gold-300;
+  }
+
+  .sell-deterministic-demo-calculation-note {
+    @apply mt-3 text-[11px] text-muted;
+  }
+
+  .sell-process-section {
+    @apply mx-auto max-w-7xl px-5 pt-20 lg:px-8;
+  }
+
+  .sell-six-steps-sold-heading {
+    @apply mb-10 text-4xl font-semibold;
+  }
+
+  .sell-card {
+    @apply h-full p-6;
+  }
+
+  .sell-label {
+    @apply text-3xl text-navy-200 dark:text-navy-700;
+  }
+
+  /* agents */
+  .agents-page-find-agent-eyebrow {
+    @apply eyebrow mb-2;
+  }
+
+  .agents-page-stack {
+    @apply mt-8 flex flex-col gap-3 sm:flex-row;
+  }
+
+  .agents-page-grid {
+    @apply mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .agents-page-row {
+    @apply flex items-center gap-4;
+  }
+
+  .agents-page-text {
+    @apply text-lg font-bold;
+  }
+
+  .agents-page-note {
+    @apply flex items-center gap-1 text-xs text-muted;
+  }
+
+  .agents-page-group {
+    @apply mt-4 flex flex-wrap gap-1.5;
+  }
+
+  .agents-page-license-grid {
+    @apply mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center text-sm;
+  }
+
+  .agents-page-text-2 {
+    @apply flex items-center justify-center gap-1 font-bold;
+  }
+
+  .agents-page-star-icon {
+    @apply size-3.5 fill-gold-400 text-gold-400;
+  }
+
+  .agents-page-note-2 {
+    @apply text-[11px] text-muted;
+  }
+
+  /* agent profile */
+  .agent-profile-container {
+    @apply mx-auto max-w-3xl px-5 py-24;
+  }
+
+  .agent-profile-card {
+    @apply flex flex-col gap-6 p-8 md:flex-row md:items-center;
+  }
+
+  .agent-profile-avatar {
+    @apply ring-4 ring-gold-100 dark:ring-gold-500/20;
+  }
+
+  .agent-profile-title {
+    @apply text-4xl font-semibold;
+  }
+
+  .agent-profile-text {
+    @apply mt-2 text-sm;
+  }
+
+  .agent-profile-group {
+    @apply mt-3 flex flex-wrap gap-1.5;
+  }
+
+  .agent-profile-box {
+    @apply space-y-2 text-sm;
+  }
+
+  .agent-profile-text-2 {
+    @apply flex items-center gap-2;
+  }
+
+  .agent-profile-phone-icon {
+    @apply size-4 text-gold-500;
+  }
+
+  .agent-profile-badge-check-icon {
+    @apply size-4 text-teal-600;
+  }
+
+  .agent-profile-active-listings-heading {
+    @apply mt-12 mb-6 text-3xl font-semibold;
+  }
+
+  .agent-profile-grid {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  /* about */
+  .about-estateverse-section {
+    @apply mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:px-8;
+  }
+
+  .about-intelligent-brokerage-american-title {
+    @apply text-4xl leading-tight font-semibold sm:text-5xl;
+  }
+
+  .about-estateverse-ai-powered-note {
+    @apply mt-5 text-lg leading-relaxed text-muted;
+  }
+
+  .about-grid {
+    @apply mt-6 grid grid-cols-3 gap-4;
+  }
+
+  .about-text {
+    @apply text-4xl font-semibold text-gold-500;
+  }
+
+  .about-image {
+    @apply aspect-[4/3] rounded-3xl;
+  }
+
+  .about-demonstration-section {
+    @apply mx-auto max-w-7xl px-5 lg:px-8;
+  }
+
+  .about-demonstration-card {
+    @apply mt-8 p-6;
+  }
+
+  .about-frontend-only-build-note {
+    @apply mt-2 text-sm text-muted;
+  }
+
+  /* contact */
+  .contact-grid {
+    @apply mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1fr_1.3fr] lg:px-8;
+  }
+
+  .contact-questions-about-buying-note {
+    @apply mt-4 text-muted;
+  }
+
+  .contact-box {
+    @apply mt-8 space-y-4;
+  }
+
+  .contact-row {
+    @apply flex gap-4;
+  }
+
+  .contact-icon-box {
+    @apply grid size-11 place-items-center rounded-xl bg-gold-50 text-gold-600 dark:bg-gold-500/10;
+  }
+
+  .contact-text {
+    @apply text-sm font-bold;
+  }
+
+  .contact-card {
+    @apply p-6 sm:p-8;
+  }
+
+  .contact-form {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  /* not found */
+  .not-found-address-isnt-market-stack {
+    @apply mx-auto flex max-w-xl flex-col items-center px-5 py-28 text-center;
+  }
+
+  .not-found-text {
+    @apply text-8xl font-semibold text-gold-400;
+  }
+
+  .not-found-address-isnt-market-title {
+    @apply mt-4 text-3xl font-semibold;
+  }
+
+  .not-found-page-youre-looking-note {
+    @apply mt-2 text-muted;
+  }
+
+  .not-found-row {
+    @apply mt-6 flex gap-2;
+  }
+}

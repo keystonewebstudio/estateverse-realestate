@@ -21,6 +21,7 @@ import { analyzePipeline } from '@/lib/ai/assistant'
 import { extractFields, guessCategory, missingFields, summarize } from '@/lib/ai/documents'
 import { addDays, cn, formatDate, formatTime, formatUSD, isoDate, priceLabel, sleep, timeAgo } from '@/lib/utils'
 import type { AgentKey, PropertyCategory, User } from '@/types'
+import './AgentsCenter.css'
 
 type Log = { t: number; msg: string; level: 'info' | 'ok' | 'warn' }
 interface AgentDef { key: AgentKey; name: string; icon: LucideIcon; tagline: string; description: string; steps: string[] }
@@ -44,17 +45,17 @@ export function AgentsCenter() {
     <div>
       <PageHeader eyebrow="Agentic AI" title="AI Agents Center" description="Eight specialised agents from the EstateVerse proposal. Each runs locally and deterministically, performs real operations on the shared demo data, and logs every execution." actions={<DemoBadge>Local deterministic agents · no external LLM</DemoBadge>} />
       {!enabled && <Card className="mb-5 border-red-300 p-4 text-sm text-red-700 dark:text-red-300">AI agents are currently disabled by an administrator (System Configuration).</Card>}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="agents-center-grid">
         {AGENTS.map((a, i) => {
           const n = runs.filter((r) => r.agent === a.key).length
           return (
             <motion.div key={a.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-              <Link to={`/dashboard/ai/agents/${a.key}`} className="card group flex h-full flex-col p-5 transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-[var(--shadow-lift)]">
-                <div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-xl bg-navy-900 text-gold-300 transition group-hover:bg-gold-400 group-hover:text-navy-950 dark:bg-white/5"><a.icon className="size-5" /></span><span className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600"><span className="size-1.5 rounded-full bg-emerald-500" />{enabled ? 'Ready' : 'Off'}</span></div>
-                <p className="mt-4 font-bold">{a.name}</p>
-                <p className="text-xs font-semibold text-gold-600 dark:text-gold-300">{a.tagline}</p>
-                <p className="mt-2 flex-1 text-[13px] text-muted">{a.description}</p>
-                <p className="mt-4 text-xs text-muted">{n} run{n === 1 ? '' : 's'}</p>
+              <Link to={`/dashboard/ai/agents/${a.key}`} className="group agents-center-run-link">
+                <div className="agents-center-row"><span className="agents-center-icon-box"><a.icon className="size-5" /></span><span className="agents-center-label"><span className="agents-center-dot" />{enabled ? 'Ready' : 'Off'}</span></div>
+                <p className="agents-center-text">{a.name}</p>
+                <p className="agents-center-text-2">{a.tagline}</p>
+                <p className="agents-center-note">{a.description}</p>
+                <p className="agents-center-note-2">{n} run{n === 1 ? '' : 's'}</p>
               </Link>
             </motion.div>
           )
@@ -64,7 +65,7 @@ export function AgentsCenter() {
   )
 }
 
-/* ---------------- runner ---------------- */
+// runner
 export function AgentRunner() {
   const { key } = useParams()
   const def = AGENTS.find((a) => a.key === key)
@@ -120,17 +121,17 @@ export function AgentRunner() {
   const Form = FORMS[def.key]
   return (
     <div>
-      <Link to="/dashboard/ai/agents" className="mb-4 flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg"><ArrowLeft className="size-4" /> All agents</Link>
+      <Link to="/dashboard/ai/agents" className="agent-runner-all-agents-link"><ArrowLeft className="size-4" /> All agents</Link>
       <PageHeader eyebrow="AI agent" title={def.name} description={def.description} actions={<DemoBadge />} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="agent-runner-grid">
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Input" action={<def.icon className="size-5 text-gold-500" />} />
+            <CardHeader title="Input" action={<def.icon className="agent-runner-box" />} />
             <div className="p-5">
               {missing ? (
-                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 dark:bg-amber-500/10" role="status">
+                <div className="agent-runner-not-enough-data-box" role="status">
                   <p className="font-bold">Not enough data yet for this agent</p>
-                  <p className="mt-1 text-sm text-muted">{missing.text}</p>
+                  <p className="agent-runner-note">{missing.text}</p>
                   {missing.to && <Link to={missing.to}><Button size="sm" variant="outline" className="mt-3">{missing.label}</Button></Link>}
                 </div>
               ) : <Form bind={(fn) => { formRef.current = fn }} />}
@@ -151,32 +152,32 @@ export function AgentRunner() {
         <div className="space-y-6">
           <Card>
             <CardHeader title="Execution steps" />
-            <ol className="space-y-3 p-5">
+            <ol className="agent-runner-list">
               {def.steps.map((s, i) => {
                 const done = stepIdx > i
                 const active = stepIdx === i && running
                 return (
-                  <li key={s} className="flex items-center gap-3 text-sm">
-                    {done ? <CheckCircle2 className="size-5 text-teal-600" /> : active ? <Loader2 className="size-5 animate-spin text-gold-500" /> : <Circle className="size-5 text-muted/40" />}
-                    <span className={cn(done ? 'font-semibold' : active ? 'font-bold' : 'text-muted')}>{s}</span>
+                  <li key={s} className="agents-center-item">
+                    {done ? <CheckCircle2 className="agent-runner-check-circle2-icon" /> : active ? <Loader2 className="agent-runner-loader2-icon" /> : <Circle className="size-5 text-muted/40" />}
+                    <span className={cn(done ? 'agent-runner-label-on' : active ? 'agent-runner-label-on-2' : 'agent-runner-label-off')}>{s}</span>
                   </li>
                 )
               })}
             </ol>
-            <div className="px-5 pb-5"><Progress value={stepIdx < 0 ? 0 : (Math.min(stepIdx, def.steps.length) / def.steps.length) * 100} tone="teal" /></div>
+            <div className="agent-runner-box-2"><Progress value={stepIdx < 0 ? 0 : (Math.min(stepIdx, def.steps.length) / def.steps.length) * 100} tone="teal" /></div>
           </Card>
           <Card className="overflow-hidden">
-            <CardHeader title="Execution log" action={<Terminal className="size-4 text-muted" />} />
-            <div className="h-56 overflow-y-auto bg-navy-950 p-4 font-mono text-[11.5px] leading-relaxed scrollbar-thin" aria-live="polite">
+            <CardHeader title="Execution log" action={<Terminal className="agent-runner-terminal-icon" />} />
+            <div className="agent-runner-scroll" aria-live="polite">
               {logs.length === 0 && <p className="text-white/40">Waiting for run…</p>}
-              {logs.map((l, i) => <p key={i} className={l.level === 'ok' ? 'text-emerald-400' : l.level === 'warn' ? 'text-amber-400' : 'text-white/80'}><span className="text-white/30">[{String(l.t).padStart(4, '0')}ms]</span> {l.msg}</p>)}
+              {logs.map((l, i) => <p key={i} className={l.level === 'ok' ? 'agent-runner-text-on' : l.level === 'warn' ? 'agent-runner-text-on-2' : 'agent-runner-text-off'}><span className="text-white/30">[{String(l.t).padStart(4, '0')}ms]</span> {l.msg}</p>)}
             </div>
           </Card>
           <Card>
-            <CardHeader title="Execution history" action={<History className="size-4 text-muted" />} />
+            <CardHeader title="Execution history" action={<History className="agent-runner-terminal-icon" />} />
             <ul>
-              {history.length === 0 && <p className="p-5 text-sm text-muted">No runs yet.</p>}
-              {history.map((r) => <li key={r.id} className="border-b border-line px-5 py-3 text-sm last:border-0"><div className="flex justify-between gap-2"><span className="truncate font-semibold">{r.summary}</span><Badge tone={r.success ? 'green' : 'red'}>{r.success ? 'OK' : 'Fail'}</Badge></div><p className="truncate text-xs text-muted">{r.input} · {r.durationMs} ms · {timeAgo(r.at)}</p></li>)}
+              {history.length === 0 && <p className="agent-runner-runs-yet-note">No runs yet.</p>}
+              {history.map((r) => <li key={r.id} className="agent-runner-ms-item"><div className="agent-runner-row"><span className="agent-runner-label-2">{r.summary}</span><Badge tone={r.success ? 'green' : 'red'}>{r.success ? 'OK' : 'Fail'}</Badge></div><p className="agents-center-note-3">{r.input} · {r.durationMs} ms · {timeAgo(r.at)}</p></li>)}
             </ul>
           </Card>
         </div>
@@ -185,7 +186,7 @@ export function AgentRunner() {
   )
 }
 
-/** What each agent needs before it can run, so a fresh install explains itself instead of failing. */
+// what each agent needs before it can run
 function agentPrerequisite(key: string, st: ReturnType<typeof useStore.getState>, user: User): { text: string; to?: string; label?: string } | null {
   const active = st.properties.filter((p) => p.status === 'Active')
   const sc = managedAgentIds(st.users, user)
@@ -212,7 +213,7 @@ function agentPrerequisite(key: string, st: ReturnType<typeof useStore.getState>
 
 type Bind = (fn: () => Promise<{ input: string; summary: string; result: React.ReactNode; logs: string[] } | null>) => void
 
-/* ---------------- agent forms ---------------- */
+// agent forms
 function SearchForm({ bind }: { bind: Bind }) {
   const props = useStore((s) => s.properties)
   const addHistory = useStore((s) => s.addSearchHistory)
@@ -227,8 +228,8 @@ function SearchForm({ bind }: { bind: Bind }) {
       input: q, summary: `${chips.length} criteria · top match ${res[0]?.score ?? 0}%`, logs: chips.map((c) => `${c.label}: ${c.value}`),
       result: (
         <div>
-          <div className="mb-4 flex flex-wrap gap-1.5">{chips.map((c, i) => <Badge key={i} tone="gold">{c.label}: {c.value}</Badge>)}</div>
-          <div className="space-y-2">{res.map((r) => <Link key={r.property.id} to={`/property/${r.property.id}`} className="flex items-center gap-3 rounded-xl surface-2 p-2.5 transition hover:ring-2 hover:ring-gold-300"><SmartImage src={r.property.images[0]} alt="" className="h-12 w-16 rounded-lg" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{r.property.title}</p><p className="truncate text-xs text-muted">{r.reasons.slice(0, 2).join(' · ')}</p></div><span className="font-display text-xl font-semibold text-teal-600">{r.score}%</span></Link>)}</div>
+          <div className="search-form-group">{chips.map((c, i) => <Badge key={i} tone="gold">{c.label}: {c.value}</Badge>)}</div>
+          <div className="space-y-2">{res.map((r) => <Link key={r.property.id} to={`/property/${r.property.id}`} className="search-form-link"><SmartImage src={r.property.images[0]} alt="" className="agents-center-image" /><div className="agents-center-box"><p className="agents-center-text-3">{r.property.title}</p><p className="agents-center-note-3">{r.reasons.slice(0, 2).join(' · ')}</p></div><span className="font-display agents-center-label-2">{r.score}%</span></Link>)}</div>
         </div>
       ),
     }
@@ -252,26 +253,26 @@ function QualificationForm({ bind }: { bind: Bind }) {
     const r = scoreLead({ budget: l.budget, timeline: l.timeline, preApproved: l.preApproved, source: l.source, intent: l.intent, engagement, hasPhone: !!l.phone })
     const up = updateLead(l.id, { score: r.score, priority: r.priority })
     if (!up.ok) { toast.error(up.error); return null }
-    // the pipeline only advances one stage at a time: Contacted → Qualified is the only automatic move
+    // only contacted to qualified moves by itself
     const shouldMove = l.stage === 'Contacted' && r.stage === 'Qualified'
     if (shouldMove && !moveLead(l.id, 'Qualified').ok) { toast.error('Could not move the lead'); return null }
     const advice = l.stage === 'New Lead' ? (r.score >= 60 ? 'Contact this lead first; once contacted, a re-run will qualify them.' : 'Make first contact and gather more information.') : shouldMove ? '' : r.score < 60 && l.stage === 'Contacted' ? 'Keep nurturing; not yet qualified.' : ''
     return {
       input: l.name, summary: `${l.name}: ${r.score}/100 (${r.status})`, logs: [...r.factors.map((f) => `${f.label}: ${f.points}/${f.max}`), `CRM updated: score ${r.score}, priority ${r.priority}${shouldMove ? ', stage → Qualified' : ''}`],
       result: (
-        <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-          <div className="text-center"><p className="font-display text-6xl font-semibold">{r.score}</p><p className="text-sm text-muted">out of 100</p><Badge tone={r.score >= 60 ? 'green' : r.score >= 40 ? 'amber' : 'red'} className="mt-2">{r.status}</Badge></div>
-          <div className="space-y-2.5">{r.factors.map((f) => <div key={f.label}><div className="flex justify-between text-xs"><span>{f.label}</span><b>{f.points}/{f.max}</b></div><Progress value={(f.points / f.max) * 100} className="mt-1 h-1.5" tone="teal" /></div>)}<p className="pt-2 text-sm">CRM record updated: priority <b>{r.priority}</b>{shouldMove ? <>, moved to <b>Qualified</b></> : null}. {advice} <Link to={`/dashboard/leads/${l.id}`} className="font-semibold underline">Open lead</Link></p></div>
+        <div className="qualification-form-out-grid">
+          <div className="text-center"><p className="font-display qualification-form-text">{r.score}</p><p className="qualification-form-out-note">out of 100</p><Badge tone={r.score >= 60 ? 'green' : r.score >= 40 ? 'amber' : 'red'} className="mt-2">{r.status}</Badge></div>
+          <div className="space-y-2.5">{r.factors.map((f) => <div key={f.label}><div className="qualification-form-row"><span>{f.label}</span><b>{f.points}/{f.max}</b></div><Progress value={(f.points / f.max) * 100} className="mt-1 h-1.5" tone="teal" /></div>)}<p className="qualification-form-crm-record-updated-text">CRM record updated: priority <b>{r.priority}</b>{shouldMove ? <>, moved to <b>Qualified</b></> : null}. {advice} <Link to={`/dashboard/leads/${l.id}`} className="agents-center-link">Open lead</Link></p></div>
         </div>
       ),
     }
   })
   const l = mine.find((x) => x.id === id)
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="agents-center-grid-2">
       <Field label="Lead"><Select value={id} onChange={(e) => setId(e.target.value)}>{mine.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.stage}</option>)}</Select></Field>
-      <Field label={`Engagement level: ${engagement}/10`}><input type="range" min={0} max={10} value={engagement} onChange={(e) => setEngagement(+e.target.value)} className="w-full accent-[#b98c3c]" aria-label="Engagement" /></Field>
-      {l && <div className="rounded-xl surface-2 p-3 text-sm sm:col-span-2">{l.intent} · {l.intent === 'Rent' ? `${formatUSD(l.budget)}/mo` : formatUSD(l.budget)} · {l.timeline} · {l.preApproved ? 'Pre-approved' : 'Not pre-approved'} · Source: {l.source}</div>}
+      <Field label={`Engagement level: ${engagement}/10`}><input type="range" min={0} max={10} value={engagement} onChange={(e) => setEngagement(+e.target.value)} className="qualification-form-engagement-input" aria-label="Engagement" /></Field>
+      {l && <div className="qualification-form-source-box">{l.intent} · {l.intent === 'Rent' ? `${formatUSD(l.budget)}/mo` : formatUSD(l.budget)} · {l.timeline} · {l.preApproved ? 'Pre-approved' : 'Not pre-approved'} · Source: {l.source}</div>}
     </div>
   )
 }
@@ -292,14 +293,14 @@ function ValuationForm({ bind }: { bind: Bind }) {
 export function ValuationInputs({ v, setV }: { v: { city: string; category: PropertyCategory; sqft: number; beds: number; baths: number; yearBuilt: number; amenities: string[] }; setV: (x: typeof v) => void }) {
   const AM = ['Swimming Pool', 'Garage', 'Waterfront', 'Ocean View', 'City View', 'Smart Home', 'Solar Panels', 'Gym', 'Doorman', 'Wine Cellar', 'Gated Community', 'Fireplace']
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="agents-center-grid-3">
       <Field label="Location (metro)"><Select value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })}>{Object.keys(METRO_PPSF).map((c) => <option key={c}>{c}</option>)}</Select></Field>
       <Field label="Property type"><Select value={v.category} onChange={(e) => setV({ ...v, category: e.target.value as PropertyCategory })}>{['House', 'Condo', 'Townhouse', 'Apartment', 'Villa', 'Loft'].map((c) => <option key={c}>{c}</option>)}</Select></Field>
       <Field label="Living area (sq ft)"><Input type="number" value={v.sqft} onChange={(e) => setV({ ...v, sqft: +e.target.value })} /></Field>
       <Field label="Bedrooms"><Input type="number" min={0} value={v.beds} onChange={(e) => setV({ ...v, beds: +e.target.value })} /></Field>
       <Field label="Bathrooms"><Input type="number" min={1} step={0.5} value={v.baths} onChange={(e) => setV({ ...v, baths: +e.target.value })} /></Field>
       <Field label="Year built"><Input type="number" value={v.yearBuilt} onChange={(e) => setV({ ...v, yearBuilt: +e.target.value })} /></Field>
-      <div className="sm:col-span-3"><p className="mb-2 text-[13px] font-semibold">Amenities</p><div className="flex flex-wrap gap-1.5">{AM.map((a) => { const on = v.amenities.includes(a); return <button key={a} type="button" aria-pressed={on} onClick={() => setV({ ...v, amenities: on ? v.amenities.filter((x) => x !== a) : [...v.amenities, a] })} className={cn('rounded-full border px-3 py-1 text-xs font-semibold transition', on ? 'border-gold-400 bg-gold-400 text-navy-950' : 'border-line')}>{a}</button> })}</div></div>
+      <div className="sm:col-span-3"><p className="valuation-inputs-amenities-text">Amenities</p><div className="agents-center-group">{AM.map((a) => { const on = v.amenities.includes(a); return <button key={a} type="button" aria-pressed={on} onClick={() => setV({ ...v, amenities: on ? v.amenities.filter((x) => x !== a) : [...v.amenities, a] })} className={cn('valuation-inputs-btn', on ? 'valuation-inputs-btn-on' : 'valuation-inputs-btn-off')}>{a}</button> })}</div></div>
     </div>
   )
 }
@@ -307,14 +308,14 @@ export function ValuationInputs({ v, setV }: { v: { city: string; category: Prop
 export function ValuationResultView({ r }: { r: ReturnType<typeof estimateValue> }) {
   return (
     <div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl bg-navy-900 p-5 text-white sm:col-span-1 dark:bg-white/5"><p className="text-xs text-white/60">Estimated value</p><p className="font-display text-3xl font-semibold text-gold-300">{formatUSD(r.value)}</p><p className="mt-1 text-xs text-white/60">Confidence {r.confidence}%</p></div>
-        <div className="rounded-2xl surface-2 p-5"><p className="text-xs text-muted">Indicative range</p><p className="text-lg font-bold">{formatUSD(r.low)} – {formatUSD(r.high)}</p></div>
-        <div className="rounded-2xl surface-2 p-5"><p className="text-xs text-muted">Price per sq ft</p><p className="text-lg font-bold">${r.ppsf}</p><p className="text-xs text-muted">metro benchmark ${r.basePpsf}</p></div>
+      <div className="valuation-result-view-grid">
+        <div className="valuation-result-view-estimated-value-box"><p className="valuation-result-view-estimated-value-text">Estimated value</p><p className="font-display valuation-result-view-text">{formatUSD(r.value)}</p><p className="valuation-result-view-confidence-text">Confidence {r.confidence}%</p></div>
+        <div className="valuation-result-view-box"><p className="agents-center-note-4">Indicative range</p><p className="valuation-result-view-text-2">{formatUSD(r.low)} – {formatUSD(r.high)}</p></div>
+        <div className="valuation-result-view-box"><p className="agents-center-note-4">Price per sq ft</p><p className="valuation-result-view-text-2">${r.ppsf}</p><p className="agents-center-note-4">metro benchmark ${r.basePpsf}</p></div>
       </div>
-      <p className="mt-5 mb-2 text-sm font-bold">Valuation breakdown</p>
-      <div className="space-y-2">{r.lines.map((l) => <div key={l.label} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm"><div><p className="font-semibold">{l.label}</p><p className="text-xs text-muted">{l.note}</p></div><span className={cn('font-bold whitespace-nowrap', l.impact >= 0 ? 'text-teal-600' : 'text-red-600')}>{l.impact >= 0 ? '+' : '−'}{formatUSD(Math.abs(l.impact))}</span></div>)}</div>
-      <p className="mt-4 text-xs text-muted">Illustrative estimate from a deterministic demo formula. It is not an appraisal, a broker price opinion, or a trained ML prediction.</p>
+      <p className="valuation-result-view-valuation-breakdown-text">Valuation breakdown</p>
+      <div className="space-y-2">{r.lines.map((l) => <div key={l.label} className="valuation-result-view-row"><div><p className="font-semibold">{l.label}</p><p className="agents-center-note-4">{l.note}</p></div><span className={cn('valuation-result-view-label', l.impact >= 0 ? 'valuation-result-view-label-on' : 'valuation-result-view-label-off')}>{l.impact >= 0 ? '+' : '−'}{formatUSD(Math.abs(l.impact))}</span></div>)}</div>
+      <p className="agents-center-note-2">Illustrative estimate from a deterministic demo formula. It is not an appraisal, a broker price opinion, or a trained ML prediction.</p>
     </div>
   )
 }
@@ -360,7 +361,7 @@ function AppointmentForm({ bind }: { bind: Bind }) {
       const r = request({ propertyId: p.id, buyerId: buyer, agentId: p.agentId, date: slot.day, time: slot.t, note: 'Booked by Appointment Agent' })
       if (!r.ok) { toast.error(r.error); return null }
       const moved = slot.day !== date || slot.t !== time
-      return { input: `Book ${p.title}`, summary: `Booked ${formatDate(slot.day)} ${formatTime(slot.t)}`, logs: slot.logs.slice(-4), result: <p className="text-sm">Viewing created at <b>{p.title}</b> on <b>{formatDate(slot.day)} at {formatTime(slot.t)}</b> with {users.find((u) => u.id === p.agentId)?.name}. {moved && <Badge tone="amber">Requested slot was busy; nearest free slot used</Badge>} The other side was notified. <Link to="/dashboard/appointments" className="font-semibold underline">View appointments</Link></p> }
+      return { input: `Book ${p.title}`, summary: `Booked ${formatDate(slot.day)} ${formatTime(slot.t)}`, logs: slot.logs.slice(-4), result: <p className="text-sm">Viewing created at <b>{p.title}</b> on <b>{formatDate(slot.day)} at {formatTime(slot.t)}</b> with {users.find((u) => u.id === p.agentId)?.name}. {moved && <Badge tone="amber">Requested slot was busy; nearest free slot used</Badge>} The other side was notified. <Link to="/dashboard/appointments" className="agents-center-link">View appointments</Link></p> }
     }
     const a = appts.find((x) => x.id === aid)
     if (!a) { toast.error('Select an appointment'); return null }
@@ -376,18 +377,18 @@ function AppointmentForm({ bind }: { bind: Bind }) {
     return { input: `Reschedule ${a.id}`, summary: `Moved to ${formatDate(slot.day)} ${formatTime(slot.t)}`, logs: slot.logs.slice(-4), result: <p className="text-sm">Rescheduled to <b>{formatDate(slot.day)} at {formatTime(slot.t)}</b>. Other party notified.</p> }
   })
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="agents-center-grid-2">
       <Field label="Action"><Select value={action} onChange={(e) => setAction(e.target.value as typeof action)}><option value="create">Create appointment</option><option value="reschedule">Reschedule appointment</option><option value="cancel">Cancel appointment</option></Select></Field>
       {action === 'create' ? (
         <>
           <Field label="Property"><Select value={pid} onChange={(e) => setPid(e.target.value)}>{bookable.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</Select></Field>
           <Field label="Buyer"><Select value={buyer} onChange={(e) => setBuyer(e.target.value)} disabled={user.role === 'buyer'}>{buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
-          <div className="grid grid-cols-2 gap-2"><Field label="Preferred date"><Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Preferred time"><Select value={time} onChange={(e) => setTime(e.target.value)}>{TIME_SLOTS.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}</Select></Field></div>
+          <div className="appointment-form-grid"><Field label="Preferred date"><Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Preferred time"><Select value={time} onChange={(e) => setTime(e.target.value)}>{TIME_SLOTS.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}</Select></Field></div>
         </>
       ) : (
         <>
           <Field label="Appointment" className="sm:col-span-1"><Select value={aid} onChange={(e) => setAid(e.target.value)}>{mineAppts.map((a) => <option key={a.id} value={a.id}>{props.find((p) => p.id === a.propertyId)?.title} · {formatDate(a.date)} {formatTime(a.time)}</option>)}</Select></Field>
-          {action === 'reschedule' && <div className="grid grid-cols-2 gap-2 sm:col-span-2"><Field label="Earliest new date"><Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Preferred time"><Select value={time} onChange={(e) => setTime(e.target.value)}>{TIME_SLOTS.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}</Select></Field></div>}
+          {action === 'reschedule' && <div className="appointment-form-grid-2"><Field label="Earliest new date"><Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} /></Field><Field label="Preferred time"><Select value={time} onChange={(e) => setTime(e.target.value)}>{TIME_SLOTS.map((t) => <option key={t} value={t}>{formatTime(t)}</option>)}</Select></Field></div>}
         </>
       )}
     </div>
@@ -430,11 +431,11 @@ function FollowUpForm({ bind }: { bind: Bind }) {
     if (isNew) addComm(l.id, channel === 'Call' ? 'Call' : channel, `Follow-Up Agent drafted a ${tone.toLowerCase()} ${channel.toLowerCase()} (scheduled ${formatDate(due)})`)
     return {
       input: `${l.name} · ${channel} · ${tone}`, summary: isNew ? `Reminder saved for ${formatDate(due)}` : `Reminder updated for ${formatDate(due)}`, logs: [`Strategy for stage "${l.stage}"`, `Priority ${l.priority} → send in ${daysOut} day(s)`, isNew ? 'Reminder saved to CRM' : 'Existing open reminder updated (no duplicate created)'],
-      result: <div><pre className="rounded-xl surface-2 p-4 font-sans text-sm whitespace-pre-wrap">{msg}</pre><div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => { void navigator.clipboard.writeText(msg); toast.success('Copied') }}>Copy message</Button><Link to="/dashboard/follow-ups"><Button size="sm">View follow-ups</Button></Link></div><p className="mt-2 text-xs text-muted">Template-based generation (demo). Nothing is actually sent.</p></div>,
+      result: <div><pre className="follow-up-form-code">{msg}</pre><div className="follow-up-form-group"><Button size="sm" variant="outline" onClick={() => { void navigator.clipboard.writeText(msg); toast.success('Copied') }}>Copy message</Button><Link to="/dashboard/follow-ups"><Button size="sm">View follow-ups</Button></Link></div><p className="follow-up-form-template-based-generation-note">Template-based generation (demo). Nothing is actually sent.</p></div>,
     }
   })
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="agents-center-grid-3">
       <Field label="Lead"><Select value={id} onChange={(e) => setId(e.target.value)}>{mine.map((l) => <option key={l.id} value={l.id}>{l.name} · {l.stage}</option>)}</Select></Field>
       <Field label="Channel"><Select value={channel} onChange={(e) => setChannel(e.target.value as typeof channel)}><option>Email</option><option>SMS</option><option>Call</option></Select></Field>
       <Field label="Tone"><Select value={tone} onChange={(e) => setTone(e.target.value as typeof tone)}><option>Friendly</option><option>Professional</option><option>Urgent</option></Select></Field>
@@ -459,9 +460,9 @@ function DocumentForm({ bind }: { bind: Bind }) {
       input: name, summary: `${fields.length} fields · ${missing.length} missing`, logs: [`Classified as ${cat}`, ...fields.slice(0, 4).map((f) => `${f.label} = ${f.value}`)],
       result: (
         <div className="space-y-4">
-          <p className="rounded-xl bg-navy-900 p-4 text-sm text-white dark:bg-white/5">{summarize(content, cat)}</p>
-          <div className="grid gap-2 sm:grid-cols-2">{fields.map((f) => <div key={f.label} className="rounded-lg surface-2 px-3 py-2"><p className="text-[11px] font-bold text-muted uppercase">{f.label}</p><p className="text-sm font-semibold">{f.value}</p></div>)}</div>
-          <div><p className="mb-1 text-sm font-bold">Checklist for {cat}</p><div className="flex flex-wrap gap-1.5">{check.map((c) => <Badge key={c.field} tone={c.present ? 'green' : 'red'}>{c.present ? '✓' : '✗'} {c.field}</Badge>)}</div></div>
+          <p className="document-form-text">{summarize(content, cat)}</p>
+          <div className="document-form-grid">{fields.map((f) => <div key={f.label} className="agents-center-box-2"><p className="document-form-note">{f.label}</p><p className="document-form-text-2">{f.value}</p></div>)}</div>
+          <div><p className="document-form-checklist-text">Checklist for {cat}</p><div className="agents-center-group">{check.map((c) => <Badge key={c.field} tone={c.present ? 'green' : 'red'}>{c.present ? '✓' : '✗'} {c.field}</Badge>)}</div></div>
         </div>
       ),
     }
@@ -490,15 +491,15 @@ function RecommendationForm({ bind }: { bind: Bind }) {
     const b = buyers.find((x) => x.id === bid)
     if (!b) { toast.error('Select a buyer'); return null }
     const base = prefs[b.id] ?? { budget, city, category: 'Any', beds: 2, baths: 1, amenities: [], listingType: 'sale' as const }
-    const r = recommend(props.filter((p) => p.status === 'Active'), { ...base, budget, city }, saved[b.id] ?? []).slice(0, 5)
+    const r = recommend(props.filter((p) => p.status === 'Active' && (b.id === user.id || !saved[b.id]?.includes(p.id))), { ...base, budget, city }, saved[b.id] ?? []).slice(0, 5)
     const sent = b.id !== user.id && r[0] ? share(b.id, `${r.length} recommended homes`, `Top pick: ${r[0].property.title} (${r[0].match}% match).`).ok : false
     return {
       input: `${b.name} · ${city} · ${formatUSD(budget)}`, summary: `Top match ${r[0]?.match ?? 0}%`, logs: [`Saved properties used: ${(saved[b.id] ?? []).length}`, ...r.slice(0, 3).map((x) => `${x.property.title}: ${x.match}%`), ...(sent ? ['Recommendations shared with the buyer'] : [])],
-      result: <div className="space-y-2">{r.map((x) => <Link key={x.property.id} to={`/property/${x.property.id}`} className="flex items-center gap-3 rounded-xl surface-2 p-2.5 hover:ring-2 hover:ring-gold-300"><SmartImage src={x.property.images[0]} alt="" className="h-12 w-16 rounded-lg" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{x.property.title}</p><p className="truncate text-xs text-muted">{priceLabel(x.property.price, x.property.listingType)} · {x.reasons[0]}</p></div><span className="font-display text-xl font-semibold text-teal-600">{x.match}%</span></Link>)}</div>,
+      result: <div className="space-y-2">{r.map((x) => <Link key={x.property.id} to={`/property/${x.property.id}`} className="recommendation-form-link"><SmartImage src={x.property.images[0]} alt="" className="agents-center-image" /><div className="agents-center-box"><p className="agents-center-text-3">{x.property.title}</p><p className="agents-center-note-3">{priceLabel(x.property.price, x.property.listingType)} · {x.reasons[0]}</p></div><span className="font-display agents-center-label-2">{x.match}%</span></Link>)}</div>,
     }
   })
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="agents-center-grid-3">
       <Field label="Buyer"><Select value={bid} onChange={(e) => { setBid(e.target.value); const p = prefs[e.target.value]; if (p) { setBudget(p.budget); setCity(p.city) } }}>{buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>
       <Field label="Budget (USD)"><Input type="number" step={25000} value={budget} onChange={(e) => setBudget(+e.target.value)} /></Field>
       <Field label="City"><Select value={city} onChange={(e) => setCity(e.target.value)}><option>Any</option>{Object.keys(METRO_PPSF).map((c) => <option key={c}>{c}</option>)}</Select></Field>
@@ -523,17 +524,17 @@ function BrokerForm({ bind }: { bind: Bind }) {
       input: `${data.length} leads (${scope})`, summary: `${a.open} open · ${a.stale.length} stale · conv ${a.conv}%`, logs: [...Object.entries(a.byStage).map(([k, v]) => `${k}: ${v}`), createTasks ? `${created} new priority task(s); ${Math.min(3, a.hot.length) - created} already existed` : 'No tasks created'],
       result: (
         <div className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-4">{[['Open leads', a.open], ['Pipeline value', formatUSD(a.pipelineValue)], ['Stale (>5 days)', a.stale.length], ['Conversion', `${a.conv}%`]].map(([k, v]) => <div key={k as string} className="rounded-xl surface-2 p-3"><p className="text-xs text-muted">{k}</p><p className="font-display text-xl font-semibold">{v}</p></div>)}</div>
-          <div><p className="mb-2 text-sm font-bold">Lead priorities</p><ol className="space-y-1.5">{a.hot.map((l, i) => <li key={l.id} className="flex items-center gap-3 text-sm"><span className="grid size-6 place-items-center rounded-full bg-navy-900 text-[11px] font-bold text-gold-300">{i + 1}</span><Link to={`/dashboard/leads/${l.id}`} className="flex-1 font-semibold hover:underline">{l.name}</Link><Badge>{l.stage}</Badge><b>{l.score}</b></li>)}</ol></div>
-          <div><p className="mb-2 text-sm font-bold">Suggested actions</p><ul className="space-y-1.5 text-sm">{a.actions.map((x, i) => <li key={i} className="rounded-lg surface-2 px-3 py-2">{x}</li>)}</ul></div>
+          <div className="broker-form-grid">{[['Open leads', a.open], ['Pipeline value', formatUSD(a.pipelineValue)], ['Stale (>5 days)', a.stale.length], ['Conversion', `${a.conv}%`]].map(([k, v]) => <div key={k as string} className="broker-form-box"><p className="agents-center-note-4">{k}</p><p className="font-display broker-form-text">{v}</p></div>)}</div>
+          <div><p className="broker-form-text-2">Lead priorities</p><ol className="space-y-1.5">{a.hot.map((l, i) => <li key={l.id} className="agents-center-item"><span className="broker-form-badge">{i + 1}</span><Link to={`/dashboard/leads/${l.id}`} className="broker-form-link">{l.name}</Link><Badge>{l.stage}</Badge><b>{l.score}</b></li>)}</ol></div>
+          <div><p className="broker-form-text-2">Suggested actions</p><ul className="broker-form-list">{a.actions.map((x, i) => <li key={i} className="agents-center-box-2">{x}</li>)}</ul></div>
         </div>
       ),
     }
   })
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="agents-center-grid-2">
       <Field label="Scope"><Select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}><option value="mine">My leads ({leads.filter((l) => l.agentId === user.id).length})</option>{(user.isBroker || user.role === 'admin') && <option value="all">{user.role === 'admin' ? 'All platform leads' : 'My whole team'} ({leads.filter((l) => sc === 'all' || sc.includes(l.agentId)).length})</option>}</Select></Field>
-      <label className="mt-7 flex items-center gap-2 text-sm"><input type="checkbox" checked={createTasks} onChange={(e) => setCreateTasks(e.target.checked)} className="size-4 accent-[#b98c3c]" /> Create follow-up tasks for top 3 leads</label>
+      <label className="broker-form-create-follow-up-label"><input type="checkbox" checked={createTasks} onChange={(e) => setCreateTasks(e.target.checked)} className="broker-form-input" /> Create follow-up tasks for top 3 leads</label>
     </div>
   )
 }

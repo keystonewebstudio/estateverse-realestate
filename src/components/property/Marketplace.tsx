@@ -11,13 +11,15 @@ import { Button } from '@/components/ui/button'
 import { Checkbox, Field, Input, Select } from '@/components/ui/form'
 import { EmptyState, Segmented } from '@/components/ui/misc'
 import { Sheet } from '@/components/ui/dialog'
-import { AMENITIES, cn, US_STATES } from '@/lib/utils'
+import { AMENITIES, cn, US_STATES, plural } from '@/lib/utils'
 import type { Property } from '@/types'
+import './Marketplace.css'
 
 interface Filters {
   q: string; listingType: '' | 'sale' | 'rent'; category: string; state: string; zip: string; min: string; max: string; beds: string; baths: string
   sqft: string; amenities: string[]; garage: boolean; yearMin: string; city: string
 }
+// default filters
 const EMPTY: Filters = { q: '', listingType: '', category: '', state: '', zip: '', min: '', max: '', beds: '', baths: '', sqft: '', amenities: [], garage: false, yearMin: '', city: '' }
 
 const SORTS = {
@@ -30,6 +32,7 @@ const SORTS = {
 }
 type SortKey = keyof typeof SORTS
 
+// empty filters are skipped, rest all have to match
 export function applyFilters(props: Property[], f: Filters) {
   const q = f.q.trim().toLowerCase()
   return props.filter((p) => {
@@ -63,7 +66,7 @@ function FilterPanel({ f, set, states }: { f: Filters; set: (p: Partial<Filters>
           {['House', 'Condo', 'Townhouse', 'Apartment', 'Villa', 'Loft'].map((t) => <option key={t}>{t}</option>)}
         </Select>
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="filter-panel-grid">
         <Field label="State">
           <Select value={f.state} onChange={(e) => set({ state: e.target.value })}>
             <option value="">All states</option>
@@ -72,11 +75,11 @@ function FilterPanel({ f, set, states }: { f: Filters; set: (p: Partial<Filters>
         </Field>
         <Field label="ZIP code"><Input value={f.zip} onChange={(e) => set({ zip: e.target.value.replace(/\D/g, '').slice(0, 5) })} placeholder="e.g. 33137" inputMode="numeric" /></Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="filter-panel-grid">
         <Field label="Min price ($)"><Input type="number" value={f.min} onChange={(e) => set({ min: e.target.value })} placeholder="No min" /></Field>
         <Field label="Max price ($)"><Input type="number" value={f.max} onChange={(e) => set({ max: e.target.value })} placeholder="No max" /></Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="filter-panel-grid">
         <Field label="Bedrooms">
           <Select value={f.beds} onChange={(e) => set({ beds: e.target.value })}><option value="">Any</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+</option>)}</Select>
         </Field>
@@ -84,7 +87,7 @@ function FilterPanel({ f, set, states }: { f: Filters; set: (p: Partial<Filters>
           <Select value={f.baths} onChange={(e) => set({ baths: e.target.value })}><option value="">Any</option>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}+</option>)}</Select>
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="filter-panel-grid">
         <Field label="Min sq ft">
           <Select value={f.sqft} onChange={(e) => set({ sqft: e.target.value })}><option value="">Any</option>{[750, 1000, 1500, 2000, 3000, 4000].map((n) => <option key={n} value={n}>{n.toLocaleString('en-US')}+</option>)}</Select>
         </Field>
@@ -94,13 +97,13 @@ function FilterPanel({ f, set, states }: { f: Filters; set: (p: Partial<Filters>
       </div>
       <Checkbox id="garage" label="Has garage" checked={f.garage} onChange={(v) => set({ garage: v })} />
       <div>
-        <p className="mb-2 text-[13px] font-semibold">Amenities</p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="filter-panel-amenities-text">Amenities</p>
+        <div className="filter-panel-group">
           {AMENITIES.slice(0, 16).map((a) => {
             const on = f.amenities.includes(a)
             return (
               <button key={a} type="button" aria-pressed={on} onClick={() => set({ amenities: on ? f.amenities.filter((x) => x !== a) : [...f.amenities, a] })}
-                className={cn('rounded-full border px-2.5 py-1 text-xs font-semibold transition', on ? 'border-gold-400 bg-gold-400 text-navy-950' : 'border-line hover:border-gold-300')}>
+                className={cn('filter-panel-btn', on ? 'filter-panel-btn-on' : 'filter-panel-btn-off')}>
                 {a}
               </button>
             )
@@ -125,7 +128,7 @@ export function Marketplace({ fixedType, title, compact }: { fixedType?: 'sale' 
   const addHistory = useStore((s) => s.addSearchHistory)
   const [saveOpen, setSaveOpen] = useState(false)
   const [searchName, setSearchName] = useState('')
-  /** Filter values in the same key format used by saved-search alerts. */
+  // same keys as saved searches
   const searchParams = () => ({ q: f.q, city: f.city, listingType: f.listingType, category: f.category, state: f.state, min: f.min, max: f.max, beds: f.beds, baths: f.baths, sqft: f.sqft, zip: f.zip, yearMin: f.yearMin, garage: f.garage ? '1' : '', amenities: f.amenities.join('|') })
   const [sort, setSort] = useState<SortKey>('newest')
   const [view, setView] = useState<'grid' | 'list' | 'map'>('grid')
@@ -141,7 +144,7 @@ export function Marketplace({ fixedType, title, compact }: { fixedType?: 'sale' 
   const set = (p: Partial<Filters>) => setF((x) => ({ ...x, ...p }))
   const states = useMemo(() => [...new Set(all.map((p) => p.state))].sort(), [all])
   const results = useMemo(() => applyFilters(all, f).sort(SORTS[sort].fn), [all, f, sort])
-  // record search history (debounced) for signed-in users
+  // save search history after a short pause
   useEffect(() => {
     if (!f.q.trim() || f.q.trim().length < 2) return
     const t = setTimeout(() => addHistory(f.q, 'marketplace', results.length), 1200)
@@ -176,29 +179,29 @@ export function Marketplace({ fixedType, title, compact }: { fixedType?: 'sale' 
   const clearAll = () => { setF({ ...EMPTY, listingType: fixedType ?? '' }); setParams({}) }
 
   return (
-    <div className={cn(!compact && 'mx-auto max-w-7xl px-5 py-10 lg:px-8')}>
+    <div className={cn(!compact && 'marketplace-container-on')}>
       {title && (
         <div className="mb-8">
-          <p className="eyebrow mb-2">{fixedType === 'rent' ? 'Rentals' : fixedType === 'sale' ? 'Homes for sale' : 'Marketplace'}</p>
-          <h1 className="text-4xl font-semibold sm:text-5xl">{title}</h1>
+          <p className="marketplace-eyebrow">{fixedType === 'rent' ? 'Rentals' : fixedType === 'sale' ? 'Homes for sale' : 'Marketplace'}</p>
+          <h1 className="marketplace-title">{title}</h1>
         </div>
       )}
 
-      <div className="relative mb-4 flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+      <div className="marketplace-stack">
+        <div className="marketplace-box">
+          <Search className="marketplace-search-icon" />
           <Input value={f.q} onChange={(e) => { set({ q: e.target.value }); setShowSug(true) }} onFocus={() => setShowSug(true)} onBlur={() => setTimeout(() => setShowSug(false), 150)} placeholder="Search by city, state, ZIP, address or title" className="h-12 pl-10" aria-label="Search properties" aria-autocomplete="list" />
           <AnimatePresence>
             {showSug && suggestions.length > 0 && (
-              <motion.ul initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute top-full right-0 left-0 z-20 mt-1 overflow-hidden rounded-xl border border-line surface shadow-[var(--shadow-lift)]" role="listbox">
+              <motion.ul initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="marketplace-list" role="listbox">
                 {suggestions.map((s) => (
-                  <li key={s}><button className="w-full px-4 py-2.5 text-left text-sm hover:bg-[var(--surface-2)]" onMouseDown={() => { set({ q: s.includes(',') ? s.split(',')[0] : s }); setShowSug(false) }}>{s}</button></li>
+                  <li key={s}><button className="marketplace-btn" onMouseDown={() => { set({ q: s.includes(',') ? s.split(',')[0] : s }); setShowSug(false) }}>{s}</button></li>
                 ))}
               </motion.ul>
             )}
           </AnimatePresence>
         </div>
-        <div className="flex gap-2">
+        <div className="marketplace-row">
           <Button variant="outline" className="h-12 lg:hidden" onClick={() => setMobileFilters(true)}><SlidersHorizontal /> Filters {chips.length > 0 && `(${chips.length})`}</Button>
           <Select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className="h-12 w-auto min-w-44" aria-label="Sort by">
             {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -207,51 +210,51 @@ export function Marketplace({ fixedType, title, compact }: { fixedType?: 'sale' 
         </div>
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <p className="mr-2 text-sm"><b>{results.length}</b> <span className="text-muted">{results.length === 1 ? 'property' : 'properties'} found</span></p>
+      <div className="marketplace-group">
+        <p className="marketplace-text"><b>{results.length}</b> <span className="text-muted">{results.length === 1 ? 'property' : 'properties'} found</span></p>
         {chips.map((c) => (
-          <motion.button layout key={c.k} onClick={c.clear} className="flex items-center gap-1 rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white dark:bg-white/10" aria-label={`Remove filter ${c.label}`}>
+          <motion.button layout key={c.k} onClick={c.clear} className="marketplace-btn-2" aria-label={`Remove filter ${c.label}`}>
             {c.label} <X className="size-3" />
           </motion.button>
         ))}
-        {chips.length > 0 && <button onClick={clearAll} className="text-xs font-bold text-gold-600 hover:underline dark:text-gold-300">Clear all filters</button>}
+        {chips.length > 0 && <button onClick={clearAll} className="marketplace-clear-all-filters-btn">Clear all filters</button>}
         {chips.length > 0 && user?.role === 'buyer' && <Button size="sm" variant="outline" onClick={() => { setSearchName(chips.map((c) => c.label).slice(0, 3).join(', ')); setSaveOpen(true) }}><BookmarkPlus /> Save search</Button>}
         <Segmented value={view} onChange={setView} className="ml-auto sm:hidden" options={[{ value: 'grid', label: <LayoutGrid className="size-4" /> }, { value: 'list', label: <List className="size-4" /> }, { value: 'map', label: <MapIcon className="size-4" /> }]} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside className="card sticky top-24 hidden h-fit max-h-[calc(100vh-7rem)] overflow-y-auto p-5 scrollbar-thin lg:block">
-          <div className="mb-4 flex items-center justify-between"><p className="font-bold">Filters</p><button onClick={clearAll} className="text-xs font-bold text-gold-600 dark:text-gold-300">Reset</button></div>
+      <div className="marketplace-filters-grid">
+        <aside className="marketplace-sidebar">
+          <div className="marketplace-filters-row"><p className="font-bold">Filters</p><button onClick={clearAll} className="marketplace-reset-btn">Reset</button></div>
           <FilterPanel f={f} set={set} states={states} />
         </aside>
         <Dialog open={saveOpen} onOpenChange={setSaveOpen} title="Save this search" description="You'll get a notification when a newly approved listing matches these filters."
           footer={<><Button variant="outline" onClick={() => setSaveOpen(false)}>Cancel</Button><Button onClick={() => { if (report(saveSearch(searchName, searchParams()))) setSaveOpen(false) }}>Save search</Button></>}>
           <Field label="Name"><Input value={searchName} onChange={(e) => setSearchName(e.target.value)} /></Field>
-          <p className="mt-3 text-xs text-muted">Filters: {chips.map((c) => c.label).join(' · ')}</p>
+          <p className="marketplace-filters-note">Filters: {chips.map((c) => c.label).join(' · ')}</p>
         </Dialog>
         <Sheet open={mobileFilters} onOpenChange={setMobileFilters} title="Filters">
-          <div className="p-5"><FilterPanel f={f} set={set} states={states} /><Button className="mt-6 w-full" onClick={() => setMobileFilters(false)}>Show {results.length} results</Button></div>
+          <div className="p-5"><FilterPanel f={f} set={set} states={states} /><Button className="mt-6 w-full" onClick={() => setMobileFilters(false)}>Show {plural(results.length, 'result')}</Button></div>
         </Sheet>
 
         <div className="min-w-0">
           {loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <PropertyCardSkeleton key={i} />)}</div>
+            <div className="marketplace-grid">{Array.from({ length: 6 }).map((_, i) => <PropertyCardSkeleton key={i} />)}</div>
           ) : results.length === 0 ? (
             <div className="card"><EmptyState title="No properties match these filters" description="Try widening your price range, removing amenities, or searching a different city." action={<Button onClick={clearAll}>Clear filters</Button>} /></div>
           ) : view === 'map' ? (
-            <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+            <div className="marketplace-grid-2">
               <PropertyMap properties={results} height={640} />
-              <div className="max-h-[640px] space-y-3 overflow-y-auto pr-1 scrollbar-thin">
+              <div className="marketplace-scroll">
                 {results.map((p, i) => <PropertyCard key={p.id} property={p} index={i} />)}
               </div>
             </div>
           ) : (
             <>
-              <div className={cn('grid gap-5', view === 'grid' ? 'sm:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1')}>
+              <div className={cn('marketplace-grid-3', view === 'grid' ? 'marketplace-grid-3-on' : 'marketplace-grid-3-off')}>
                 {results.slice(0, limit).map((p, i) => <PropertyCard key={p.id} property={p} layout={view} index={i % 9} />)}
               </div>
               {limit < results.length && (
-                <div className="mt-8 text-center">
+                <div className="marketplace-box-2">
                   <Button variant="outline" size="lg" onClick={() => setLimit((l) => l + 9)}>Load more ({results.length - limit} remaining)</Button>
                 </div>
               )}

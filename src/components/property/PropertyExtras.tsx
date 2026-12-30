@@ -9,7 +9,9 @@ import { Checkbox, Field, Input, Textarea } from '@/components/ui/form'
 import { Badge, Card } from '@/components/ui/misc'
 import { report } from '@/lib/feedback'
 import { addDays, formatDate, formatTime, formatUSD, isoDate } from '@/lib/utils'
+import './PropertyExtras.css'
 
+// difference between the last two prices
 export function priceChange(p: Property) {
   const h = p.priceHistory ?? []
   if (h.length < 2) return null
@@ -17,20 +19,21 @@ export function priceChange(p: Property) {
   return { prev, diff: p.price - prev, pct: ((p.price - prev) / prev) * 100 }
 }
 
+// newest price first
 export function PriceHistory({ property }: { property: Property }) {
   const h = property.priceHistory ?? []
   if (h.length < 2) return null
   return (
     <Card className="p-5">
-      <p className="mb-3 font-bold">Price history</p>
-      <ol className="space-y-2 text-sm">
+      <p className="price-history-price-history-text">Price history</p>
+      <ol className="price-history-list">
         {[...h].reverse().map((e, i, arr) => {
           const older = arr[i + 1]
           const d = older ? e.price - older.price : 0
           return (
-            <li key={e.at + i} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0">
+            <li key={e.at + i} className="price-history-item">
               <span className="text-muted">{formatDate(e.at)}</span>
-              <span className="flex items-center gap-2 font-semibold">
+              <span className="price-history-label">
                 {formatUSD(e.price)}{property.listingType === 'rent' ? '/mo' : ''}
                 {older ? d < 0 ? <Badge tone="green"><TrendingDown className="size-3" />{formatUSD(Math.abs(d))}</Badge> : <Badge tone="amber"><TrendingUp className="size-3" />{formatUSD(d)}</Badge> : <Badge>Listed</Badge>}
               </span>
@@ -51,19 +54,19 @@ export function OpenHousesPanel({ property }: { property: Property }) {
   if (!list.length) return null
   return (
     <Card className="p-5">
-      <p className="mb-3 flex items-center gap-2 font-bold"><CalendarDays className="size-4 text-gold-500" /> Upcoming open houses</p>
+      <p className="open-houses-panel-upcoming-open-houses-text"><CalendarDays className="open-houses-panel-calendar-days-icon" /> Upcoming open houses</p>
       <ul className="space-y-3">
         {list.map((o) => {
           const mine = !!user && o.attendees.includes(user.id)
           const full = o.attendees.length >= o.capacity
           return (
-            <li key={o.id} className="rounded-xl surface-2 p-3 text-sm">
+            <li key={o.id} className="open-houses-panel-registered-item">
               <p className="font-semibold">{formatDate(o.date)} · {formatTime(o.start)} – {formatTime(o.end)}</p>
-              <p className="flex items-center gap-1 text-xs text-muted"><Users className="size-3" /> {o.attendees.length} / {o.capacity} registered</p>
-              {o.notes && <p className="mt-1 text-xs">{o.notes}</p>}
+              <p className="open-houses-panel-registered-note"><Users className="size-3" /> {o.attendees.length} / {o.capacity} registered</p>
+              {o.notes && <p className="open-houses-panel-text">{o.notes}</p>}
               <div className="mt-2">
-                {!user ? <Link to="/login" className="text-xs font-bold underline">Sign in to register</Link>
-                  : user.role !== 'buyer' ? <span className="text-xs text-muted">Registration is for Buyer/Tenant accounts</span>
+                {!user ? <Link to="/login" className="open-houses-panel-sign-register-link">Sign in to register</Link>
+                  : user.role !== 'buyer' ? <span className="open-houses-panel-registration-buyer-tenant-label">Registration is for Buyer/Tenant accounts</span>
                   : mine ? <Button size="sm" variant="outline" onClick={() => report(unregister(o.id))}>Cancel registration</Button>
                   : <Button size="sm" variant="teal" disabled={full} onClick={() => report(register(o.id), 'You are registered', 'The host has been notified.')}>{full ? 'Full' : 'Register'}</Button>}
               </div>
@@ -86,15 +89,15 @@ export function RentalApplicationDialog({ property, open, onOpenChange }: { prop
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Apply to rent" description={`${property.title} · ${formatUSD(property.price)}/mo`}
       footer={<><Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="gold" onClick={send}>Submit application</Button></>}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="rental-application-dialog-grid">
         <Field label="Gross monthly income (USD)" hint={ratio ? `Rent is ${(ratio * 100).toFixed(0)}% of income${ratio > 0.33 ? '; many landlords look for 30% or less' : ''}` : undefined}><Input type="number" min={0} value={f.monthlyIncome} onChange={(e) => setF({ ...f, monthlyIncome: e.target.value })} /></Field>
         <Field label="Desired move-in date"><Input type="date" value={f.moveInDate} onChange={(e) => setF({ ...f, moveInDate: e.target.value })} /></Field>
         <Field label="Occupants"><Input type="number" min={1} max={12} value={f.occupants} onChange={(e) => setF({ ...f, occupants: e.target.value })} /></Field>
         <Field label="Employer"><Input value={f.employer} onChange={(e) => setF({ ...f, employer: e.target.value })} /></Field>
-        <div className="sm:col-span-2"><Checkbox id="pets" label="I have pets" checked={f.hasPets} onChange={(v) => setF({ ...f, hasPets: v })} />{property.rental && !property.rental.petsAllowed && <p className="mt-1 text-xs text-muted">This home does not accept pets.</p>}</div>
+        <div className="sm:col-span-2"><Checkbox id="pets" label="I have pets" checked={f.hasPets} onChange={(v) => setF({ ...f, hasPets: v })} />{property.rental && !property.rental.petsAllowed && <p className="rental-application-dialog-home-does-not-note">This home does not accept pets.</p>}</div>
         <Field label="Message to landlord" className="sm:col-span-2"><Textarea value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Field>
       </div>
-      <p className="mt-3 text-xs text-muted">Demo application: no credit or background check is performed, and no personal financial documents are collected.</p>
+      <p className="rental-application-dialog-demo-application-credit-note">Demo application: no credit or background check is performed, and no personal financial documents are collected.</p>
     </Dialog>
   )
 }

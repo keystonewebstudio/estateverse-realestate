@@ -1,0 +1,40 @@
+@reference "../../index.css";
+
+@layer components {
+  /* body */
+  .assign-agent-body-owner-grid {
+    @apply grid gap-2 rounded-xl surface-2 p-3 text-sm sm:grid-cols-3;
+  }
+
+  .assign-agent-body-note {
+    @apply text-xs text-muted;
+  }
+
+  .assign-agent-body-note-2 {
+    @apply text-sm text-muted;
+  }
+
+  .assign-agent-body-group {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+
+  .assign-agent-body-assignment-history-text {
+    @apply mb-2 text-sm font-bold;
+  }
+
+  .assign-agent-body-list {
+    @apply max-h-48 space-y-2 overflow-y-auto text-sm scrollbar-thin;
+  }
+
+  .assign-agent-body-item {
+    @apply rounded-lg surface-2 px-3 py-2;
+  }
+
+  .assign-agent-body-text {
+    @apply flex flex-wrap items-center gap-1.5 font-semibold;
+  }
+
+  .assign-agent-body-arrow-right-icon {
+    @apply size-3.5 text-muted;
+  }
+}

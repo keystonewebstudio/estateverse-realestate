@@ -1,0 +1,168 @@
+@reference "../../index.css";
+
+@layer components {
+  /* used in more than one place on this page */
+  .action-dialogs-input {
+    @apply mt-0.5 size-4 accent-[#b98c3c];
+  }
+
+  .action-dialogs-note {
+    @apply text-xs text-muted;
+  }
+
+  .action-dialogs-grid {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  /* slot picker */
+  .slot-picker-text {
+    @apply mb-2 text-[13px] font-semibold;
+  }
+
+  .slot-picker-row {
+    @apply flex gap-2 overflow-x-auto pb-1 scrollbar-thin;
+  }
+
+  .slot-picker-btn {
+    @apply flex w-16 shrink-0 flex-col items-center rounded-xl border px-2 py-2 text-center transition;
+  }
+
+  .slot-picker-btn-on {
+    @apply border-gold-400 bg-gold-50 dark:bg-gold-500/10;
+  }
+
+  .slot-picker-btn-off {
+    @apply border-line hover:border-gold-300;
+  }
+
+  .slot-picker-btn-on-2 {
+    @apply cursor-not-allowed opacity-40;
+  }
+
+  .slot-picker-label {
+    @apply text-[10px] font-bold text-muted uppercase;
+  }
+
+  .slot-picker-label-2 {
+    @apply text-lg font-semibold;
+  }
+
+  .slot-picker-label-3 {
+    @apply text-[10px] text-muted;
+  }
+
+  .slot-picker-agents-calendar-label {
+    @apply font-normal text-muted;
+  }
+
+  .slot-picker-grid {
+    @apply grid grid-cols-3 gap-2 sm:grid-cols-5;
+  }
+
+  .slot-picker-btn-2 {
+    @apply rounded-lg border px-2 py-2 text-xs font-semibold transition;
+  }
+
+  .slot-picker-btn-2-on {
+    @apply border-navy-900 bg-navy-900 text-white dark:border-gold-400 dark:bg-gold-400 dark:text-navy-950;
+  }
+
+  .slot-picker-btn-2-off {
+    @apply border-line hover:border-gold-300;
+  }
+
+  .slot-picker-btn-2-on-2 {
+    @apply cursor-not-allowed line-through opacity-40;
+  }
+
+  .slot-picker-crossed-out-slots-note {
+    @apply mt-2 flex items-center gap-1 text-[11px] text-muted;
+  }
+
+  /* agreement panel */
+  .agreement-panel-step-sign-buyer-box {
+    @apply rounded-2xl border border-gold-300 bg-gold-50/60 p-4 dark:bg-gold-500/5;
+  }
+
+  .agreement-panel-step-sign-buyer-text {
+    @apply flex items-center gap-2 font-bold;
+  }
+
+  .agreement-panel-file-signature-icon {
+    @apply size-4 text-gold-600;
+  }
+
+  .agreement-panel-since-august-us-note {
+    @apply mt-1 text-xs text-muted;
+  }
+
+  .agreement-panel-list {
+    @apply mt-3 space-y-1 rounded-xl surface p-3 text-xs;
+  }
+
+  .agreement-panel-grid {
+    @apply mt-3 grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end;
+  }
+
+  .agreement-panel-have-read-agreement-label {
+    @apply mt-2 flex items-start gap-2 text-xs;
+  }
+
+  /* viewing dialog */
+  .viewing-dialog-row {
+    @apply mb-5 flex items-center gap-3 rounded-xl surface-2 p-3;
+  }
+
+  .viewing-dialog-buyer-agreement-text {
+    @apply mb-4 flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300;
+  }
+
+  /* offer dialog */
+  .offer-dialog-offer-will-be-text {
+    @apply flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300;
+  }
+
+  .offer-dialog-row {
+    @apply flex items-end;
+  }
+
+  .offer-dialog-row-2 {
+    @apply flex w-full items-center justify-between rounded-xl surface-2 px-3.5 py-2.5 text-sm;
+  }
+
+  .offer-dialog-label {
+    @apply font-bold;
+  }
+
+  .offer-dialog-label-on {
+    @apply text-amber-600;
+  }
+
+  .offer-dialog-label-off {
+    @apply text-teal-600;
+  }
+
+  .offer-dialog-contingencies-box {
+    @apply rounded-xl border border-line p-4;
+  }
+
+  .offer-dialog-contingencies-text {
+    @apply text-sm font-bold;
+  }
+
+  .offer-dialog-conditions-let-cancel-note {
+    @apply mb-3 text-xs text-muted;
+  }
+
+  .offer-dialog-grid {
+    @apply grid gap-2 sm:grid-cols-3;
+  }
+
+  .offer-dialog-field {
+    @apply mt-3 max-w-48;
+  }
+
+  .offer-dialog-label-2 {
+    @apply flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs dark:bg-amber-500/10;
+  }
+}

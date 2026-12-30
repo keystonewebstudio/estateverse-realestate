@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useCurrentUser, useStore } from './useStore'
 import { scopedData, type Db } from '@/lib/scope'
 
-/** The raw tables, needed only by helpers that decide access (canMessage, canSeeSeller…). Pages should render from useScoped. */
+// raw data, use useScoped in pages
 export const useDb = (): Db =>
   useStore(useShallow((s) => ({
     users: s.users, properties: s.properties, leads: s.leads, appointments: s.appointments, offers: s.offers, documents: s.documents, followUps: s.followUps, inquiries: s.inquiries,
@@ -11,7 +11,7 @@ export const useDb = (): Db =>
     threads: s.threads, messages: s.messages,
   })))
 
-/** Everything the signed-in user may see, already filtered. */
+// everything the signed-in user may see, already filtered
 export function useScoped() {
   const db = useDb()
   const user = useCurrentUser()
